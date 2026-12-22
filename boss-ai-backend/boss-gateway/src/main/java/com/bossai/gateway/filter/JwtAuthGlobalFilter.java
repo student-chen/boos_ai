@@ -74,10 +74,12 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
                     return writeError(exchange, HttpStatus.UNAUTHORIZED, 10401, "未登录或 Token 失效", traceId);
                 }
             } else if (hasBearer) {
-                // 白名单接口支持可选登录态（如职位详情返回是否已收藏）
+                // 白名单接口支持可选登录态（如职位详情返回是否已收藏）；
+                // admin 公开接口（/api/admin/v1/public/**）被 C 端共用时，非 admin token 按匿名透传，避免落入下方 admin 域 403
                 try {
                     Claims optional = jwtService.parse(authorization.substring(7));
-                    if (JwtService.TYPE_ACCESS.equals(optional.get("type", String.class))) {
+                    if (JwtService.TYPE_ACCESS.equals(optional.get("type", String.class))
+                            && (!path.startsWith("/api/admin/") || "admin".equals(optional.get("client", String.class)))) {
                         claims = optional;
                     }
                 } catch (Exception ignored) {

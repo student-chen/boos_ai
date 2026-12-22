@@ -2,10 +2,19 @@
 -- BossAI 智能招聘平台 —— 初始化数据（字典 / 地区 / 职位分类 / 套餐 / 模板 / 后台 RBAC）
 -- 前置：已执行 01_init_schema.sql
 -- 说明：
---   1) 默认后台账号 admin / Admin@123（bcrypt 由 pgcrypto 生成），首次登录必须修改
+--   1) 默认后台账号 admin；运行时通过 psql 隐藏提示设置初始密码（至少 12 位），首次登录必须修改
 --   2) 所有 INSERT 均带 ON CONFLICT DO NOTHING，可重复执行
 --   3) 短信、支付 Mock 开关默认开启，生产环境请在 sys_config 中关闭
 -- =====================================================================
+
+\prompt -1 '请输入初始后台管理员密码（至少 12 位）: ' boss_admin_password
+SELECT length(:'boss_admin_password') >= 12 AS boss_admin_password_valid \gset
+\if :boss_admin_password_valid
+\else
+\echo '初始管理员密码至少需要 12 位。'
+\quit
+\endif
+\unset boss_admin_password_valid
 
 SET TIME ZONE 'Asia/Shanghai';
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -248,7 +257,7 @@ ON CONFLICT (code) DO NOTHING;
 -- 5. 管理后台：管理员 / 角色 / 菜单 / 角色菜单
 -- ---------------------------------------------------------------------
 INSERT INTO boss_ops.sys_admin (id, username, password, nickname, email, status) VALUES
-(1,'admin', crypt('Admin@123', gen_salt('bf', 10)), '超级管理员', 'admin@bossai.local', 0)
+(1,'admin', crypt(:'boss_admin_password', gen_salt('bf', 10)), '超级管理员', 'admin@bossai.local', 0)
 ON CONFLICT (username) DO NOTHING;
 SELECT setval(pg_get_serial_sequence('boss_ops.sys_admin','id'), GREATEST((SELECT MAX(id) FROM boss_ops.sys_admin), 1));
 
@@ -495,6 +504,6 @@ INSERT INTO boss_ops.sys_app_version (platform, version_name, version_code, down
 ON CONFLICT (platform, version_code) DO NOTHING;
 
 -- =====================================================================
--- 初始化完成。提示：后台默认账号 admin / Admin@123，登录后请立即修改密码；
+-- 初始化完成。提示：后台账号 admin；初始密码由 psql 隐藏提示设置，登录后请立即修改密码；
 -- 测试数据（企业、职位、测试用户）请通过接口或联调脚本创建，避免加密字段与真实环境不一致。
 -- =====================================================================

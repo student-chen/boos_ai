@@ -37,7 +37,7 @@
    - 网关路由与内部调用地址改为生产域名/IP（不能含 localhost/127.0.0.1）；
    - `CORS_ORIGINS` 只保留正式域名；
    - `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info,metrics`（exporter 依赖）。
-2. 数据库初始化：按 `F:\boss_ai\DEV-START.md` 中数据库初始化顺序执行建表与 seed，**上线前必须修改 admin 默认密码**（`Admin@123`）。
+2. 数据库初始化：先执行 `sql/01_init_schema.sql`，再通过 `psql` 运行 `sql/02_init_data.sql`；按隐藏提示设置至少 12 位的管理员初始密码，并在首次登录后修改。
 3. 构建并发布：
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File F:\boss_ai\deploy\ops\build-release.ps1 -Version 2026.12.20-r1

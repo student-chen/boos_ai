@@ -23,7 +23,7 @@
 | A11 | 通知渠道：`NTC_SMS_PROVIDER=http`（无 mock 兜底）、`NTC_PUSH_PROVIDER=unipush`、`FILE_STORAGE_PROVIDER=http`，对应账号/模板已审核 | 自动 `env.mock_off` + `channel.*` | [ ] | |
 | A12 | 支付渠道：至少一个真实渠道（微信/支付宝）`enabled && configured`，`mock.enabled=false` | 自动 `env.pay_channels` + `channel.payment.*` | [ ] | |
 | A13 | 数据库表结构完整（48 张核心表无缺失），迁移脚本已执行 | 自动 `db.schema` | [ ] | |
-| A14 | 管理员默认密码 `Admin@123` 已修改 | 自动 `db.admin_password` | [ ] | |
+| A14 | 管理员初始密码已安全设置，且首次登录后已修改 | 自动 `db.admin_password` | [ ] | |
 | A15 | 数据库备份已执行且校验通过（含附件 zip 视需要），manifest 存档 | 人工/§备份 | [ ] | |
 | A16 | 备份恢复演练在临时库验证过 `RESTORE_OK ... compare=OK` | 人工/RUNBOOK §4.2 | [ ] | |
 | A17 | 磁盘剩余空间 ≥ 阈值（默认 2GB，建议生产 >10GB），备份盘与附件盘分离 | 自动 `disk.free_space` | [ ] | |

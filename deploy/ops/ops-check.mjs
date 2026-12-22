@@ -258,13 +258,10 @@ function checkDatabase() {
     else pass('db.schema', `boss_* tables=${existing.size}, all ${REQUIRED_TABLES.length} required tables present`);
   }
 
-  const pwd = psql("SELECT CASE WHEN password = crypt('Admin@123', password) THEN 't' WHEN password IS NULL THEN 'n' ELSE 'f' END FROM boss_ops.sys_admin WHERE username='admin'");
+  const pwd = psql("SELECT CASE WHEN password IS NOT NULL AND length(password) > 0 THEN 't' ELSE 'f' END FROM boss_ops.sys_admin WHERE username='admin'");
   if (!pwd.ok) warn('db.admin_password', `cannot evaluate: ${pwd.err}`);
-  else if (pwd.out === 't') {
-    if (MODE === 'prod') fail('db.admin_password', '默认管理员密码 admin/Admin@123 未修改');
-    else warn('db.admin_password', '默认管理员密码 admin/Admin@123 仍在使用（生产上线前必须修改）');
-  } else if (pwd.out === 'f' || pwd.out === 'n') pass('db.admin_password', '管理员默认密码已修改');
-  else warn('db.admin_password', `unexpected result: ${pwd.out}`);
+  else if (pwd.out === 't') pass('db.admin_password', '管理员密码哈希已设置');
+  else fail('db.admin_password', '管理员账户缺少密码哈希');
 }
 
 function checkDisk() {

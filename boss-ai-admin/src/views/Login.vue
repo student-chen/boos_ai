@@ -82,7 +82,7 @@
 
           <div class="hint-card">
             <span class="hint-dot"></span>
-            <span>默认账号 <b>admin</b> / <b>Admin@123</b>，首次登录后请及时修改密码</span>
+             <span>管理员账号为 <b>admin</b>；初始密码在数据库初始化时设置，首次登录后请及时修改</span>
           </div>
 
           <p class="card-foot">BOSS AI 直聘管理后台 · 仅限授权人员访问</p>

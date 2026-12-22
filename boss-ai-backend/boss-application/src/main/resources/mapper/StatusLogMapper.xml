@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.application.mapper.StatusLogMapper">
+
+    <select id="selectTimeline" resultType="com.bossai.application.entity.StatusLogEntity">
+        SELECT * FROM boss_application.app_status_log WHERE application_id = #{applicationId} ORDER BY created_at ASC, id ASC
+    </select>
+
+</mapper>

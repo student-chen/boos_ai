@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.notification.mapper.DeviceMapper">
+
+    <select id="selectByUserAndDevice" resultType="com.bossai.notification.entity.DeviceEntity">
+        SELECT * FROM boss_notification.ntc_device WHERE user_id = #{userId} AND device_id = #{deviceId} LIMIT 1
+    </select>
+
+    <select id="selectPushableByUser" resultType="com.bossai.notification.entity.DeviceEntity">
+        SELECT * FROM boss_notification.ntc_device WHERE user_id = #{userId} AND cid IS NOT NULL AND cid &lt;&gt; '' ORDER BY active_at DESC
+    </select>
+
+    <update id="updateOnRegister">
+        UPDATE boss_notification.ntc_device SET user_role = #{userRole}, platform = #{platform}, cid = #{cid},
+        app_version = #{appVersion}, active_at = NOW() WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByUserAndDevice">
+        DELETE FROM boss_notification.ntc_device WHERE user_id = #{userId} AND device_id = #{deviceId}
+    </delete>
+
+    <delete id="deleteByUserAndCid">
+        DELETE FROM boss_notification.ntc_device WHERE user_id = #{userId} AND cid = #{cid}
+    </delete>
+
+</mapper>

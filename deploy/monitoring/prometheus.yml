@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['127.0.0.1:9093']
+
+scrape_configs:
+  # BossAI metrics exporter (deploy/ops/metrics-exporter.mjs), aggregates all 12 services.
+  # In production replace 127.0.0.1 with the exporter host/IP and protect port 9190 by network policy.
+  - job_name: 'boss-ai'
+    scrape_interval: 15s
+    scrape_timeout: 5s
+    static_configs:
+      - targets: ['127.0.0.1:9190']
+        labels:
+          env: prod

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.im.mapper.MessageMapper">
+
+    <insert id="insertMessage">
+        <selectKey keyProperty="id" resultType="java.lang.Long" order="AFTER">
+            SELECT currval('boss_im.im_message_id_seq')
+        </selectKey>
+        INSERT INTO boss_im.im_message (conv_id, seq, sender_id, sender_role, msg_type, content, client_msg_id, status, created_at)
+        VALUES (#{convId}, #{seq}, #{senderId}, #{senderRole}, #{msgType}, #{content}, #{clientMsgId}, #{status}, #{createdAt})
+    </insert>
+
+    <select id="selectByMsgId" resultType="com.bossai.im.entity.MessageEntity">
+        SELECT * FROM boss_im.im_message WHERE id = #{id} LIMIT 1
+    </select>
+
+    <select id="selectByClientMsgId" resultType="com.bossai.im.entity.MessageEntity">
+        SELECT * FROM boss_im.im_message WHERE conv_id = #{convId} AND client_msg_id = #{clientMsgId} ORDER BY id DESC LIMIT 1
+    </select>
+
+    <select id="selectMaxSeq" resultType="long">
+        SELECT COALESCE(MAX(seq), 0) FROM boss_im.im_message WHERE conv_id = #{convId}
+    </select>
+
+    <select id="selectLatest" resultType="com.bossai.im.entity.MessageEntity">
+        SELECT * FROM boss_im.im_message WHERE conv_id = #{convId} ORDER BY seq DESC LIMIT #{limit}
+    </select>
+
+    <select id="selectBefore" resultType="com.bossai.im.entity.MessageEntity">
+        SELECT * FROM boss_im.im_message WHERE conv_id = #{convId} AND seq &lt; #{beforeSeq} ORDER BY seq DESC LIMIT #{limit}
+    </select>
+
+    <select id="selectAfter" resultType="com.bossai.im.entity.MessageEntity">
+        SELECT * FROM boss_im.im_message WHERE conv_id = #{convId} AND seq &gt; #{afterSeq} ORDER BY seq ASC LIMIT #{limit}
+    </select>
+
+    <select id="countUnreadAfter" resultType="int">
+        SELECT COUNT(1) FROM boss_im.im_message WHERE conv_id = #{convId} AND seq &gt; #{afterSeq} AND sender_role = #{otherRole}
+    </select>
+
+    <update id="markRecalled">
+        UPDATE boss_im.im_message SET status = 1 WHERE id = #{id}
+    </update>
+
+    <update id="updateContent">
+        UPDATE boss_im.im_message SET content = #{content} WHERE id = #{id}
+    </update>
+
+    <select id="selectContactMessage" resultType="com.bossai.im.entity.MessageEntity">
+        SELECT * FROM boss_im.im_message WHERE conv_id = #{convId} AND msg_type = 6
+        AND content-&gt;&gt;'exchangeId' = CAST(#{exchangeId} AS text) ORDER BY id DESC LIMIT 1
+    </select>
+
+    <select id="countByCreatedRange" resultType="long">
+        SELECT COUNT(1) FROM boss_im.im_message WHERE created_at &gt;= #{from} AND created_at &lt; #{to}
+    </select>
+
+</mapper>

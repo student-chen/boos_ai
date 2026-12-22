@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.notification.mapper.SendRecordMapper">
+
+    <select id="countByBiz" resultType="long">
+        SELECT COUNT(1) FROM boss_notification.ntc_send_record
+        WHERE template_code = #{templateCode} AND biz_type = #{bizType} AND biz_id = #{bizId}
+    </select>
+
+    <delete id="deleteOlderThan"><![CDATA[
+        DELETE FROM boss_notification.ntc_send_record
+        WHERE id IN (
+            SELECT id FROM boss_notification.ntc_send_record
+            WHERE created_at < now() - (CAST(#{days} AS int) * interval '1 day')
+            ORDER BY id ASC LIMIT #{limit}
+        )
+    ]]></delete>
+
+</mapper>

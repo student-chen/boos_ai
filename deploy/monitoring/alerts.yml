@@ -1,0 +1,71 @@
+groups:
+  - name: boss-ai-platform
+    rules:
+      - alert: BossServiceDown
+        expr: boss_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "BossAI 服务不可用：{{ $labels.service }}"
+          description: "{{ $labels.service }}（端口 {{ $labels.port }}）actuator health 连续 1 分钟非 UP，请立即检查进程与日志（deploy/ops/RUNBOOK.md §故障处理）。"
+
+      - alert: BossServicesPartiallyDown
+        expr: boss_exporter_services_up < boss_exporter_services_total
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BossAI 存在不可用服务（{{ $value }} 个 UP）"
+          description: "metrics-exporter 采集到的 UP 服务数低于配置总数持续 2 分钟。"
+
+      - alert: BossMetricsEndpointMissing
+        expr: boss_up == 1 and boss_metrics_exposed == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BossAI 服务未暴露 metrics 端点：{{ $labels.service }}"
+          description: "服务健康但 /actuator/metrics 不可用，请检查 MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info,metrics。"
+
+      - alert: BossJvmHeapHigh
+        expr: boss_jvm_heap_used_ratio > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BossAI JVM 堆内存使用率过高：{{ $labels.service }}（{{ $value | humanizePercentage }}）"
+          description: "堆内存使用率连续 5 分钟超过 85%，请排查内存泄漏或调整 -Xmx / 扩容副本。"
+
+      - alert: BossProcessCpuHigh
+        expr: boss_process_cpu_usage > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BossAI 服务 CPU 持续偏高：{{ $labels.service }}"
+          description: "JVM 进程 CPU 使用率连续 5 分钟超过 90%，请检查热点接口、GC 或限流配置。"
+
+      - alert: BossExporterDown
+        expr: absent(boss_up)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "BossAI metrics-exporter 无数据"
+          description: "Prometheus 已 1 分钟无法获取 boss_up 指标：请检查 metrics-exporter 进程（端口 9190）与网络。"
+
+      - alert: BossExporterScrapeSlow
+        expr: boss_exporter_scrape_duration_seconds > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "BossAI metrics-exporter 采集耗时过高"
+          description: "聚合采集耗时持续超过 5 秒，可能存在服务响应缓慢或网络超时。"
+
+# 说明：
+# - 业务告警（支付成功率、对账差异、短信失败率、待审职位积压）与数据库/Redis/存储告警
+#   见 docs/08-联调测试与部署运维方案.md §7.2；如需接入 postgres_exporter / node_exporter，
+#   可追加对应 scrape job 后补充 up{job="postgres"} == 0、pg_stat_activity 等规则。
+# - 告警接收端（Alertmanager → 飞书/钉钉机器人 + 短信）在部署 Alertmanager 后配置。

@@ -1,0 +1,32 @@
+# Installed frontend dependencies; keep package manifests and lockfiles.
+**/node_modules/
+
+# Build outputs and compiled artifacts.
+**/dist/
+**/target/
+**/build/
+**/coverage/
+**/*.class
+**/*.log
+
+# Local IDE and tooling directories.
+.idea/
+**/.idea/
+.tool/
+.tools/
+**/.tool/
+**/.tools/
+
+# Local uploaded files and runtime data.
+data/
+**/data/files/
+
+# Local environment and account files.
+.env
+.env.*
+**/.env
+**/.env.*
+account.txt
+
+# Local-only development notes with machine-specific paths and state.
+DEV-START.md

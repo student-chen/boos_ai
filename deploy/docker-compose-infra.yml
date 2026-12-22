@@ -1,0 +1,281 @@
+name: boss-infra
+
+# BossAI 本地/联调基础设施单机编排
+# 用法（在 deploy 目录下执行）：
+#   docker compose -f docker-compose-infra.yml up -d
+#   docker compose -f docker-compose-infra.yml ps
+# 初始化数据库：
+#   docker exec -i boss-pg psql -U boss -d boss_ai -f /sql/01_init_schema.sql
+#   docker exec -i boss-pg psql -U boss -d boss_ai -f /sql/02_init_data.sql
+# 控制台：
+#   Nacos      http://localhost:8848/nacos          （nacos / nacos）
+#   Sentinel   http://localhost:8858                （sentinel / sentinel）
+#   RocketMQ   http://localhost:8180                （无鉴权）
+#   ES         http://localhost:9200
+#   MinIO      http://localhost:9001                （minioadmin / minioadmin）
+#   XXL-Job    http://localhost:8095/xxl-job-admin  （admin / 123456）
+# 说明：
+#   - 仅用于本地开发与联调，所有口令均为弱口令，禁止用于生产。
+#   - Redis 本地不设密码（与 docs/08 配置一致）；如设置密码需同步 Nacos 中 spring.redis.password。
+#   - ES 7.17.9 默认不含 IK 分词器；如需真实中文分词，请基于 elasticsearch:7.17.9 构建镜像并安装
+#     analysis-ik 7.17.9 插件后替换下方 elasticsearch 的 image 字段。
+#   - broker.conf 中 brokerIP1=127.0.0.1 便于宿主机上的服务/IDE 直接访问 Broker。
+
+services:
+
+  postgres:
+    image: postgres:14
+    container_name: boss-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: boss
+      POSTGRES_PASSWORD: boss123456
+      POSTGRES_DB: boss_ai
+      TZ: Asia/Shanghai
+      PGTZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - boss-pg-data:/var/lib/postgresql/data
+      - ../sql:/sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boss -d boss_ai"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - boss-net
+
+  redis:
+    image: redis:6.2-alpine
+    container_name: boss-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - boss-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - boss-net
+
+  nacos:
+    image: nacos/nacos-server:v2.0.4
+    container_name: boss-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
+      NACOS_AUTH_ENABLE: "false"
+      TZ: Asia/Shanghai
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - boss-nacos-data:/home/nacos/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8848/nacos/v1/console/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+    networks:
+      - boss-net
+
+  sentinel-dashboard:
+    image: bladex/sentinel-dashboard:1.8.1
+    container_name: boss-sentinel
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-Dserver.port=8858 -Dcsp.sentinel.dashboard.server=localhost:8858 -Dproject.name=sentinel-dashboard -Dcsp.sentinel.api.port=8719"
+    ports:
+      - "8858:8858"
+      - "8719:8719"
+    networks:
+      - boss-net
+
+  seata-server:
+    image: seataio/seata-server:1.4.2
+    container_name: boss-seata
+    restart: unless-stopped
+    environment:
+      SEATA_IP: 127.0.0.1
+      SEATA_PORT: 8091
+      STORE_MODE: file
+      TZ: Asia/Shanghai
+    ports:
+      - "8092:8091"
+    networks:
+      - boss-net
+
+  rocketmq-namesrv:
+    image: apache/rocketmq:4.9.3
+    container_name: boss-rocketmq-namesrv
+    restart: unless-stopped
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m -Xmn128m"
+    ports:
+      - "9876:9876"
+    networks:
+      - boss-net
+
+  rocketmq-broker:
+    image: apache/rocketmq:4.9.3
+    container_name: boss-rocketmq-broker
+    restart: unless-stopped
+    depends_on:
+      - rocketmq-namesrv
+    command: sh mqbroker -n boss-rocketmq-namesrv:9876 -c /home/rocketmq/broker.conf
+    environment:
+      JAVA_OPT_EXT: "-Xms512m -Xmx512m -Xmn256m"
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+      - "10912:10912"
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/broker.conf:ro
+      - boss-rocketmq-store:/home/rocketmq/store
+    networks:
+      - boss-net
+
+  rocketmq-console:
+    image: apacherocketmq/rocketmq-dashboard:1.0.0
+    container_name: boss-rocketmq-console
+    restart: unless-stopped
+    depends_on:
+      - rocketmq-namesrv
+      - rocketmq-broker
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=boss-rocketmq-namesrv:9876 -Dcom.rocketmq.sendMessageWithVIPChannel=false -Drocketmq.config.isVIPChannel=false"
+      TZ: Asia/Shanghai
+    ports:
+      - "8180:8080"
+    networks:
+      - boss-net
+
+  elasticsearch:
+    image: elasticsearch:7.17.9
+    container_name: boss-es
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      cluster.name: boss-es-cluster
+      node.name: boss-es-node-1
+      xpack.security.enabled: "false"
+      bootstrap.memory_lock: "true"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      TZ: Asia/Shanghai
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - boss-es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+    networks:
+      - boss-net
+
+  minio:
+    image: minio/minio:RELEASE.2023-03-20T20-16-18Z
+    container_name: boss-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      TZ: Asia/Shanghai
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - boss-minio-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9000/minio/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+    networks:
+      - boss-net
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: boss-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://boss-minio:9000 minioadmin minioadmin;
+      mc mb -p local/boss-public || true;
+      mc mb -p local/boss-private || true;
+      mc anonymous set download local/boss-public || true;
+      mc anonymous set none local/boss-private || true;
+      mc ls local;
+      "
+    networks:
+      - boss-net
+
+  # XXL-Job Admin 2.3.1 依赖 MySQL 存储调度数据；仅本地联调使用
+  xxl-job-mysql:
+    image: mysql:5.7
+    container_name: boss-xxl-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: xxl_job
+      TZ: Asia/Shanghai
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - boss-xxl-mysql-data:/var/lib/mysql
+      - ./init/xxl_job.sql:/docker-entrypoint-initdb.d/xxl_job.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot123456 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - boss-net
+
+  xxl-job-admin:
+    image: xuxueli/xxl-job-admin:2.3.1
+    container_name: boss-xxl-job-admin
+    restart: unless-stopped
+    depends_on:
+      xxl-job-mysql:
+        condition: service_healthy
+    environment:
+      PARAMS: "--spring.datasource.url=jdbc:mysql://boss-xxl-mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai --spring.datasource.username=root --spring.datasource.password=root123456"
+      TZ: Asia/Shanghai
+    ports:
+      - "8095:8080"
+    networks:
+      - boss-net
+
+volumes:
+  boss-pg-data:
+  boss-redis-data:
+  boss-nacos-data:
+  boss-rocketmq-store:
+  boss-es-data:
+  boss-minio-data:
+  boss-xxl-mysql-data:
+
+networks:
+  boss-net:
+    name: boss-net
+    driver: bridge

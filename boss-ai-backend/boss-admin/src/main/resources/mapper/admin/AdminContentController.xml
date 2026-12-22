@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.content">
+    <update id="deleteFaq_1"><![CDATA[DELETE FROM boss_ops.cms_faq WHERE id = #{p0}]]></update>
+    <select id="updateFaq_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_faq WHERE id = #{p0}]]></select>
+    <update id="updateFaq_2"><![CDATA[UPDATE boss_ops.cms_faq SET question = COALESCE(#{p0}, question), answer = COALESCE(#{p1}, answer), category = COALESCE(#{p2}, category), sort = COALESCE(#{p3}, sort), status = COALESCE(#{p4}, status), updated_at = now() WHERE id = #{p5}]]></update>
+    <select id="createFaq_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_faq WHERE id = #{p0}]]></select>
+    <select id="createFaq_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.cms_faq (question, answer, category, sort, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4}) RETURNING id]]></select>
+    <update id="deleteArticle_1"><![CDATA[UPDATE boss_ops.cms_article SET deleted = 1, updated_at = now() WHERE id = #{p0}]]></update>
+    <select id="deleteArticle_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_article WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="offlineArticle_1" resultType="java.util.Map"><![CDATA[SELECT id, title, status, published_at FROM boss_ops.cms_article WHERE id = #{p0}]]></select>
+    <update id="offlineArticle_2"><![CDATA[UPDATE boss_ops.cms_article SET status = 0, updated_at = now() WHERE id = #{p0}]]></update>
+    <select id="offlineArticle_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_article WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="publishArticle_1" resultType="java.util.Map"><![CDATA[SELECT id, title, status, published_at FROM boss_ops.cms_article WHERE id = #{p0}]]></select>
+    <update id="publishArticle_2"><![CDATA[UPDATE boss_ops.cms_article SET status = 1, published_at = COALESCE(published_at, now()), updated_at = now() WHERE id = #{p0}]]></update>
+    <select id="publishArticle_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_article WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="updateArticle_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_article WHERE id = #{p0}]]></select>
+    <update id="updateArticle_2"><![CDATA[UPDATE boss_ops.cms_article SET title = COALESCE(#{p0}, title), category = COALESCE(#{p1}, category), cover_url = COALESCE(#{p2}, cover_url), summary = COALESCE(#{p3}, summary), content = COALESCE(#{p4}, content), author = COALESCE(#{p5}, author), is_top = COALESCE(#{p6}, is_top), updated_at = now() WHERE id = #{p7}]]></update>
+    <select id="updateArticle_3" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_article WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="createArticle_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_article WHERE id = #{p0}]]></select>
+    <select id="createArticle_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.cms_article (title, category, cover_url, summary, content, author, status, is_top, published_at, created_by) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6},#{p7},#{p8},#{p9}) RETURNING id]]></select>
+    <select id="articleDetail_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_article WHERE id = #{p0} AND deleted = 0]]></select>
+    <update id="deleteHotWord_1"><![CDATA[DELETE FROM boss_ops.cms_hot_word WHERE id = #{p0}]]></update>
+    <select id="deleteHotWord_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_hot_word WHERE id = #{p0}]]></select>
+    <select id="hotWordStatus_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_hot_word WHERE id = #{p0}]]></select>
+    <update id="hotWordStatus_2"><![CDATA[UPDATE boss_ops.cms_hot_word SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="hotWordStatus_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_hot_word WHERE id = #{p0}]]></select>
+    <select id="updateHotWord_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_hot_word WHERE id = #{p0}]]></select>
+    <update id="updateHotWord_2"><![CDATA[UPDATE boss_ops.cms_hot_word SET word = COALESCE(#{p0}, word), sort = COALESCE(#{p1}, sort), status = COALESCE(#{p2}, status), updated_at = now() WHERE id = #{p3}]]></update>
+    <select id="updateHotWord_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_hot_word WHERE id = #{p0}]]></select>
+    <update id="sortHotWords_1"><![CDATA[UPDATE boss_ops.cms_hot_word SET sort = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="createHotWord_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_hot_word WHERE id = #{p0}]]></select>
+    <select id="createHotWord_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.cms_hot_word (word, sort, status) VALUES (#{p0},#{p1},#{p2}) RETURNING id]]></select>
+    <select id="createHotWord_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_hot_word WHERE word = #{p0}]]></select>
+    <update id="deleteBanner_1"><![CDATA[DELETE FROM boss_ops.cms_banner WHERE id = #{p0}]]></update>
+    <select id="bannerStatus_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_banner WHERE id = #{p0}]]></select>
+    <update id="bannerStatus_2"><![CDATA[UPDATE boss_ops.cms_banner SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="updateBanner_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_banner WHERE id = #{p0}]]></select>
+    <update id="updateBanner_2"><![CDATA[UPDATE boss_ops.cms_banner SET title = COALESCE(#{p0}, title), position = COALESCE(#{p1}, position), image_url = COALESCE(#{p2}, image_url), link_type = COALESCE(#{p3}, link_type), link_value = COALESCE(#{p4}, link_value), city_code = COALESCE(#{p5}, city_code), sort = COALESCE(#{p6}, sort), start_at = COALESCE(#{p7}, start_at), end_at = COALESCE(#{p8}, end_at), status = COALESCE(#{p9}, status), updated_at = now() WHERE id = #{p10}]]></update>
+    <select id="createBanner_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_banner WHERE id = #{p0}]]></select>
+    <select id="createBanner_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.cms_banner (title, position, image_url, link_type, link_value, city_code, sort, start_at, end_at, status, created_by) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6},#{p7},#{p8},#{p9},#{p10}) RETURNING id]]></select>
+    <select id="requireBanner" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_banner WHERE id = #{p0}]]></select>
+    <select id="requireFaq" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.cms_faq WHERE id = #{p0}]]></select>
+    <select id="banners_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.cms_banner b WHERE 1=1
+        <if test="position != null">AND b.position = #{position}</if>
+        <if test="status != null">AND b.status = #{status}</if>
+        <if test="keyword != null">AND b.title ILIKE ('%' || CAST(#{keyword} AS text) || '%')</if>
+    </select>
+    <select id="banners_list" resultType="java.util.Map">
+        SELECT b.* FROM boss_ops.cms_banner b WHERE 1=1
+        <if test="position != null">AND b.position = #{position}</if>
+        <if test="status != null">AND b.status = #{status}</if>
+        <if test="keyword != null">AND b.title ILIKE ('%' || CAST(#{keyword} AS text) || '%')</if>
+        ORDER BY b.position, b.sort, b.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="hotWords_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.cms_hot_word h WHERE 1=1
+        <if test="keyword != null">AND h.word ILIKE ('%' || CAST(#{keyword} AS text) || '%')</if>
+        <if test="status != null">AND h.status = #{status}</if>
+    </select>
+    <select id="hotWords_list" resultType="java.util.Map">
+        SELECT h.* FROM boss_ops.cms_hot_word h WHERE 1=1
+        <if test="keyword != null">AND h.word ILIKE ('%' || CAST(#{keyword} AS text) || '%')</if>
+        <if test="status != null">AND h.status = #{status}</if>
+        ORDER BY h.sort, h.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="articles_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.cms_article a WHERE a.deleted = 0
+        <if test="keyword != null">AND (a.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR a.summary ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="category != null">AND a.category = #{category}</if>
+        <if test="status != null">AND a.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND a.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND a.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="articles_list" resultType="java.util.Map">
+        SELECT a.id, a.title, a.category, a.cover_url, a.summary, a.author, a.status, a.is_top, a.view_count,
+               a.published_at, a.created_by, a.created_at, a.updated_at FROM boss_ops.cms_article a WHERE a.deleted = 0
+        <if test="keyword != null">AND (a.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR a.summary ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="category != null">AND a.category = #{category}</if>
+        <if test="status != null">AND a.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND a.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND a.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY a.is_top DESC, a.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="faqs_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.cms_faq f WHERE 1=1
+        <if test="category != null">AND f.category = #{category}</if>
+        <if test="status != null">AND f.status = #{status}</if>
+        <if test="keyword != null">AND (f.question ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR f.answer ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+    </select>
+    <select id="faqs_list" resultType="java.util.Map">
+        SELECT f.* FROM boss_ops.cms_faq f WHERE 1=1
+        <if test="category != null">AND f.category = #{category}</if>
+        <if test="status != null">AND f.status = #{status}</if>
+        <if test="keyword != null">AND (f.question ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR f.answer ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        ORDER BY f.category, f.sort, f.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="pushTasks_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_push_task t WHERE 1=1
+        <if test="status != null">AND t.status = #{status}</if>
+        <if test="keyword != null">AND (t.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR t.content ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+    </select>
+    <select id="pushTasks_list" resultType="java.util.Map">
+        SELECT t.* FROM boss_ops.sys_push_task t WHERE 1=1
+        <if test="status != null">AND t.status = #{status}</if>
+        <if test="keyword != null">AND (t.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR t.content ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        ORDER BY t.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="pushTaskDetail_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_push_task WHERE id = #{p0}]]></select>
+    <select id="createPushTask_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_push_task (title, content, audience_type, audience, channels, schedule_at, status, operator_id) VALUES (#{p0},#{p1},#{p2},CAST(#{p3} AS jsonb),CAST(#{p4} AS jsonb),#{p5},0,#{p6}) RETURNING id]]></select>
+    <update id="claimPushTask"><![CDATA[UPDATE boss_ops.sys_push_task SET status = 3, updated_at = now() WHERE id = #{p0} AND status = 0]]></update>
+    <update id="pushTaskMarkSent"><![CDATA[UPDATE boss_ops.sys_push_task SET status = 1, broadcast_id = #{p1}, audience_count = #{p2}, in_app_count = #{p3}, push_count = #{p4}, push_skipped_count = #{p5}, result = CAST(#{p6} AS jsonb), error_msg = NULL, sent_at = now(), updated_at = now() WHERE id = #{p0}]]></update>
+    <update id="pushTaskMarkFailed"><![CDATA[UPDATE boss_ops.sys_push_task SET status = 2, error_msg = #{p1}, result = CAST(#{p2} AS jsonb), updated_at = now() WHERE id = #{p0}]]></update>
+    <update id="cancelPushTask"><![CDATA[UPDATE boss_ops.sys_push_task SET status = 4, updated_at = now() WHERE id = #{p0} AND status = 0]]></update>
+    <select id="pushTaskDueIds" resultType="java.util.Map"><![CDATA[SELECT id FROM boss_ops.sys_push_task WHERE status = 0 AND schedule_at IS NOT NULL AND schedule_at <= now() ORDER BY schedule_at ASC, id ASC LIMIT 20]]></select>
+</mapper>

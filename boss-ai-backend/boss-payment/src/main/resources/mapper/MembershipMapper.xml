@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.payment.mapper.MembershipMapper">
+
+    <select id="selectActive" resultType="com.bossai.payment.entity.PayMembershipEntity">
+        SELECT * FROM boss_payment.pay_membership WHERE user_id = #{userId} AND user_role = #{userRole} AND status = 1 AND end_at > NOW() ORDER BY end_at DESC, id DESC LIMIT 1
+    </select>
+
+    <select id="selectAllActive" resultType="com.bossai.payment.entity.PayMembershipEntity">
+        SELECT * FROM boss_payment.pay_membership WHERE status = 1 AND end_at > NOW() ORDER BY id
+    </select>
+
+    <update id="terminateByOrder">
+        UPDATE boss_payment.pay_membership SET status = 2, end_at = NOW(), updated_at = NOW() WHERE order_id = #{orderId} AND status = 1
+    </update>
+
+</mapper>

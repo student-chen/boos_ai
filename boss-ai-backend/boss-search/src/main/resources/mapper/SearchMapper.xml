@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.search.mapper.SearchMapper">
+
+    <select id="search" resultType="com.bossai.search.vo.SearchJobVO">
+        SELECT j.id AS job_id, j.title, j.category_id, cat.name AS category_name, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.benefits::text AS benefits_raw, j.refresh_at AS refresh_at_time, j.top_until, j.urgent_until, c.id AS company_id, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, COALESCE(NULLIF(r.real_name, ''), NULLIF(u.nickname, ''), '招聘者') AS recruiter_name, r.position_title AS recruiter_title, u.avatar AS recruiter_avatar, u.last_active_at AS recruiter_last_active
+        <if test="lat != null and lng != null">, CASE WHEN j.lat IS NOT NULL AND j.lng IS NOT NULL THEN 6371 * acos(LEAST(1, GREATEST(-1, cos(radians(CAST(#{lat} AS double precision))) * cos(radians(CAST(j.lat AS double precision))) * cos(radians(CAST(j.lng AS double precision)) - radians(CAST(#{lng} AS double precision))) + sin(radians(CAST(#{lat} AS double precision))) * sin(radians(CAST(j.lat AS double precision)))))) END AS distance_km </if>
+        FROM boss_job.job j JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id LEFT JOIN boss_user.u_user u ON u.id = j.publisher_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at > now())
+        <if test="q.keyword != null and q.keyword != ''"> AND (j.title ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR cat.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR j.description ILIKE ('%' || CAST(#{q.keyword} AS text) || '%')) </if>
+        <if test="q.cityCode != null and q.cityCode != ''"> AND j.city_code = #{q.cityCode} </if>
+        <if test="q.districtCode != null and q.districtCode != ''"> AND j.district_code = #{q.districtCode} </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND j.category_id IN <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach> </if>
+        <if test="q.salaryMin != null"> AND j.salary_max &gt;= #{q.salaryMin} </if>
+        <if test="q.salaryMax != null"> AND j.salary_min &lt;= #{q.salaryMax} </if>
+        <if test="experienceCodes != null and experienceCodes.size() > 0"> AND j.experience_code IN <foreach collection="experienceCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="degreeCodes != null and degreeCodes.size() > 0"> AND j.degree_code IN <foreach collection="degreeCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="q.jobType != null"> AND j.job_type = #{q.jobType} </if>
+        <if test="industryCodes != null and industryCodes.size() > 0"> AND c.industry_code IN <foreach collection="industryCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="scaleCodes != null and scaleCodes.size() > 0"> AND c.scale_code IN <foreach collection="scaleCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="stageCodes != null and stageCodes.size() > 0"> AND c.stage_code IN <foreach collection="stageCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="benefitsJson != null"> AND j.benefits @&gt; CAST(#{benefitsJson} AS jsonb) </if>
+        <if test="pubDays != null"> AND j.refresh_at &gt;= now() - CAST(#{pubDays} AS int) * interval '1 day' </if>
+        <if test="lat != null and lng != null and q.radiusKm != null"> AND j.lat IS NOT NULL AND j.lng IS NOT NULL AND (6371 * acos(LEAST(1, GREATEST(-1, cos(radians(CAST(#{lat} AS double precision))) * cos(radians(CAST(j.lat AS double precision))) * cos(radians(CAST(j.lng AS double precision)) - radians(CAST(#{lng} AS double precision))) + sin(radians(CAST(#{lat} AS double precision))) * sin(radians(CAST(j.lat AS double precision)))))) ) &lt;= #{q.radiusKm} </if>
+        ORDER BY <choose>
+            <when test='"distance".equals(q.sort)'> distance_km ASC NULLS LAST, j.id DESC</when>
+            <when test='"latest".equals(q.sort)'> (CASE WHEN j.top_until IS NOT NULL AND j.top_until &gt; now() THEN 0 ELSE 1 END), j.refresh_at DESC NULLS LAST, j.id DESC</when>
+            <when test='"salary".equals(q.sort)'> (CASE WHEN j.top_until IS NOT NULL AND j.top_until &gt; now() THEN 0 ELSE 1 END), (j.salary_min + j.salary_max) DESC, j.id DESC</when>
+            <otherwise> (CASE WHEN j.top_until IS NOT NULL AND j.top_until &gt; now() THEN 0 ELSE 1 END), (CASE WHEN j.urgent_until IS NOT NULL AND j.urgent_until &gt; now() THEN 0 ELSE 1 END), (j.view_count + j.chat_count * 3 + j.apply_count * 5) DESC, j.refresh_at DESC NULLS LAST, j.id DESC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(1)
+        FROM boss_job.job j JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id LEFT JOIN boss_user.u_user u ON u.id = j.publisher_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at > now())
+        <if test="q.keyword != null and q.keyword != ''"> AND (j.title ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR cat.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR j.description ILIKE ('%' || CAST(#{q.keyword} AS text) || '%')) </if>
+        <if test="q.cityCode != null and q.cityCode != ''"> AND j.city_code = #{q.cityCode} </if>
+        <if test="q.districtCode != null and q.districtCode != ''"> AND j.district_code = #{q.districtCode} </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND j.category_id IN <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach> </if>
+        <if test="q.salaryMin != null"> AND j.salary_max &gt;= #{q.salaryMin} </if>
+        <if test="q.salaryMax != null"> AND j.salary_min &lt;= #{q.salaryMax} </if>
+        <if test="experienceCodes != null and experienceCodes.size() > 0"> AND j.experience_code IN <foreach collection="experienceCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="degreeCodes != null and degreeCodes.size() > 0"> AND j.degree_code IN <foreach collection="degreeCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="q.jobType != null"> AND j.job_type = #{q.jobType} </if>
+        <if test="industryCodes != null and industryCodes.size() > 0"> AND c.industry_code IN <foreach collection="industryCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="scaleCodes != null and scaleCodes.size() > 0"> AND c.scale_code IN <foreach collection="scaleCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="stageCodes != null and stageCodes.size() > 0"> AND c.stage_code IN <foreach collection="stageCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="benefitsJson != null"> AND j.benefits @&gt; CAST(#{benefitsJson} AS jsonb) </if>
+        <if test="pubDays != null"> AND j.refresh_at &gt;= now() - CAST(#{pubDays} AS int) * interval '1 day' </if>
+        <if test="lat != null and lng != null and q.radiusKm != null"> AND j.lat IS NOT NULL AND j.lng IS NOT NULL AND (6371 * acos(LEAST(1, GREATEST(-1, cos(radians(CAST(#{lat} AS double precision))) * cos(radians(CAST(j.lat AS double precision))) * cos(radians(CAST(j.lng AS double precision)) - radians(CAST(#{lng} AS double precision))) + sin(radians(CAST(#{lat} AS double precision))) * sin(radians(CAST(j.lat AS double precision)))))) ) &lt;= #{q.radiusKm} </if>
+    </select>
+
+    <select id="selectAggRows" resultType="com.bossai.search.vo.AggRowVO">
+        SELECT j.city_code, j.experience_code, j.salary_min, j.salary_max
+        FROM boss_job.job j JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id LEFT JOIN boss_user.u_user u ON u.id = j.publisher_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at > now())
+        <if test="q.keyword != null and q.keyword != ''"> AND (j.title ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR cat.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR j.description ILIKE ('%' || CAST(#{q.keyword} AS text) || '%')) </if>
+        <if test="q.cityCode != null and q.cityCode != ''"> AND j.city_code = #{q.cityCode} </if>
+        <if test="q.districtCode != null and q.districtCode != ''"> AND j.district_code = #{q.districtCode} </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND j.category_id IN <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach> </if>
+        <if test="q.salaryMin != null"> AND j.salary_max &gt;= #{q.salaryMin} </if>
+        <if test="q.salaryMax != null"> AND j.salary_min &lt;= #{q.salaryMax} </if>
+        <if test="experienceCodes != null and experienceCodes.size() > 0"> AND j.experience_code IN <foreach collection="experienceCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="degreeCodes != null and degreeCodes.size() > 0"> AND j.degree_code IN <foreach collection="degreeCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="q.jobType != null"> AND j.job_type = #{q.jobType} </if>
+        <if test="industryCodes != null and industryCodes.size() > 0"> AND c.industry_code IN <foreach collection="industryCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="scaleCodes != null and scaleCodes.size() > 0"> AND c.scale_code IN <foreach collection="scaleCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="stageCodes != null and stageCodes.size() > 0"> AND c.stage_code IN <foreach collection="stageCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="benefitsJson != null"> AND j.benefits @&gt; CAST(#{benefitsJson} AS jsonb) </if>
+        <if test="pubDays != null"> AND j.refresh_at &gt;= now() - CAST(#{pubDays} AS int) * interval '1 day' </if>
+        <if test="lat != null and lng != null and q.radiusKm != null"> AND j.lat IS NOT NULL AND j.lng IS NOT NULL AND (6371 * acos(LEAST(1, GREATEST(-1, cos(radians(CAST(#{lat} AS double precision))) * cos(radians(CAST(j.lat AS double precision))) * cos(radians(CAST(j.lng AS double precision)) - radians(CAST(#{lng} AS double precision))) + sin(radians(CAST(#{lat} AS double precision))) * sin(radians(CAST(j.lat AS double precision)))))) ) &lt;= #{q.radiusKm} </if>
+    </select>
+
+    <select id="selectSimilar" resultType="com.bossai.search.vo.SearchJobVO">
+        SELECT j.id AS job_id, j.title, j.category_id, cat.name AS category_name, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.benefits::text AS benefits_raw, j.refresh_at AS refresh_at_time, j.top_until, j.urgent_until, c.id AS company_id, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, COALESCE(NULLIF(r.real_name, ''), NULLIF(u.nickname, ''), '招聘者') AS recruiter_name, r.position_title AS recruiter_title, u.avatar AS recruiter_avatar, u.last_active_at AS recruiter_last_active
+        FROM boss_job.job j JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id LEFT JOIN boss_user.u_user u ON u.id = j.publisher_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at > now())
+        AND j.id != #{excludeId} AND (j.category_id = #{categoryId} OR j.city_code = #{cityCode})
+        ORDER BY (CASE WHEN j.category_id = #{categoryId} THEN 0 ELSE 1 END), (CASE WHEN j.city_code = #{cityCode} THEN 0 ELSE 1 END),
+        (CASE WHEN j.top_until IS NOT NULL AND j.top_until &gt; now() THEN 0 ELSE 1 END), j.refresh_at DESC NULLS LAST, j.id DESC LIMIT #{limit}
+    </select>
+
+    <select id="selectRecommend" resultType="com.bossai.search.vo.SearchJobVO">
+        SELECT j.id AS job_id, j.title, j.category_id, cat.name AS category_name, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.benefits::text AS benefits_raw, j.refresh_at AS refresh_at_time, j.top_until, j.urgent_until, c.id AS company_id, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, COALESCE(NULLIF(r.real_name, ''), NULLIF(u.nickname, ''), '招聘者') AS recruiter_name, r.position_title AS recruiter_title, u.avatar AS recruiter_avatar, u.last_active_at AS recruiter_last_active
+        FROM boss_job.job j JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id LEFT JOIN boss_user.u_user u ON u.id = j.publisher_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at > now())
+        <if test="cityCode != null and cityCode != ''"> AND j.city_code = #{cityCode} </if>
+        ORDER BY <if test="intentCategoryId != null">(CASE WHEN j.category_id = #{intentCategoryId} THEN 0 ELSE 1 END), </if><if test="intentCity != null and intentCity != ''">(CASE WHEN j.city_code = #{intentCity} THEN 0 ELSE 1 END), </if>
+        (CASE WHEN j.top_until IS NOT NULL AND j.top_until &gt; now() THEN 0 ELSE 1 END), (CASE WHEN j.urgent_until IS NOT NULL AND j.urgent_until &gt; now() THEN 0 ELSE 1 END),
+        (j.view_count + j.chat_count * 3 + j.apply_count * 5) DESC, j.refresh_at DESC NULLS LAST, j.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countRecommend" resultType="long">
+        SELECT COUNT(1)
+        FROM boss_job.job j JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id LEFT JOIN boss_user.u_user u ON u.id = j.publisher_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at > now())
+        <if test="cityCode != null and cityCode != ''"> AND j.city_code = #{cityCode} </if>
+    </select>
+
+    <select id="selectCategoryFamily" resultType="java.lang.Long">
+        SELECT id FROM boss_job.job_category WHERE id = #{id} OR parent_id = #{id}
+    </select>
+
+    <select id="suggestJobTitles" resultType="java.lang.String">
+        SELECT DISTINCT j.title FROM boss_job.job j
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at > now())
+        AND j.title ILIKE ('%' || CAST(#{prefix} AS text) || '%')
+        <if test="cityCode != null and cityCode != ''"> AND j.city_code = #{cityCode} </if>
+        ORDER BY j.title LIMIT #{limit}
+    </select>
+
+    <select id="suggestCategories" resultType="java.lang.String">
+        SELECT name FROM boss_job.job_category WHERE status = 0 AND (name ILIKE (CAST(#{prefix} AS text) || '%') OR code ILIKE (CAST(#{prefix} AS text) || '%')) ORDER BY sort ASC, id ASC LIMIT #{limit}
+    </select>
+
+    <select id="selectHotWords" resultType="java.lang.String">
+        SELECT word FROM boss_ops.cms_hot_word WHERE status = 0 ORDER BY sort ASC, id ASC LIMIT #{limit}
+    </select>
+
+    <select id="selectRegions" resultType="com.bossai.search.vo.RegionVO">
+        SELECT code, name FROM boss_ops.sys_region WHERE level IN (2, 3) AND status = 0
+    </select>
+
+    <select id="selectDictItems" resultType="com.bossai.search.vo.DictItemVO">
+        SELECT dict_type, dict_value, dict_label FROM boss_ops.sys_dict_item WHERE status = 0 AND dict_type IN ('industry', 'company_scale', 'company_stage', 'experience', 'degree')
+    </select>
+
+    <select id="selectSourceJob" resultType="java.util.Map">
+        SELECT id, category_id, city_code FROM boss_job.job WHERE id = #{id} AND deleted = 0 AND status = 2 AND (expire_at IS NULL OR expire_at > now())
+    </select>
+
+    <select id="selectIntent" resultType="java.util.Map">
+        SELECT ri.city_code, ri.category_id FROM boss_resume.resume_intention ri JOIN boss_resume.resume r ON r.id = ri.resume_id WHERE r.user_id = #{userId} ORDER BY ri.is_default DESC, ri.id ASC LIMIT 1
+    </select>
+
+</mapper>

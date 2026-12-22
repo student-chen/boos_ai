@@ -1,0 +1,77 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: boss-im
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/${PG_DB:postgres}?stringtype=unspecified
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:1qaz2wsx@}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      pool-name: BossImHikari
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DB:0}
+    timeout: 3000ms
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: ${NACOS_ENABLED:false}
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+        register-enabled: ${NACOS_ENABLED:false}
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:boss-dev}
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+boss:
+  cache:
+    type: ${CACHE_TYPE:memory}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:bossai-dev-jwt-secret-please-change-32bytes-min}
+    crypto:
+      aes-secret: ${AES_SECRET:bossai-dev-aes-secret-please-change}
+      hmac-secret: ${HMAC_SECRET:bossai-dev-hmac-secret-please-change}
+  im:
+    ws-port: ${IM_WS_PORT:9099}
+    ws-path: /ws
+    application-url: ${APPLICATION_INTERNAL_URL:http://127.0.0.1:8086}
+    notification-url: ${NOTIFICATION_INTERNAL_URL:http://127.0.0.1:8088}
+    payment-url: ${PAYMENT_INTERNAL_URL:http://127.0.0.1:8089}
+    file-base-url: ${FILE_BASE_URL:http://127.0.0.1:8088/oss}
+    rate-limit-max: ${IM_RATE_LIMIT_MAX:30}
+    rate-limit-window: ${IM_RATE_LIMIT_WINDOW:10}
+    contact-exchange-days: ${IM_EXCHANGE_DAYS:7}
+    recall-seconds: ${IM_RECALL_SECONDS:120}
+    heartbeat-sec: 30
+    heartbeat-timeout: 90
+    sensitive-filter-enabled: ${IM_SENSITIVE_FILTER:true}
+    node-id: ${IM_NODE_ID:node-local}
+
+management:
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"

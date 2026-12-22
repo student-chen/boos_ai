@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.application.mapper.CandidateFavoriteMapper">
+
+    <select id="selectByRecruiterAndUser" resultType="com.bossai.application.entity.CandidateFavoriteEntity">
+        SELECT * FROM boss_application.app_candidate_favorite WHERE recruiter_id = #{recruiterId} AND user_id = #{userId}
+    </select>
+
+    <select id="selectList" resultType="com.bossai.application.mapper.row.FavoriteRow">
+        SELECT f.id, f.company_id, f.recruiter_id, f.user_id, f.job_id, j.title AS job_title, f.note, f.tags::text AS tags, f.created_at, f.updated_at,
+        u.nickname, u.avatar, u.gender, u.birth_year, p.work_years_code, p.highest_degree_code
+        FROM boss_application.app_candidate_favorite f
+        LEFT JOIN boss_job.job j ON j.id = f.job_id
+        LEFT JOIN boss_user.u_user u ON u.id = f.user_id
+        LEFT JOIN boss_user.u_user_profile p ON p.user_id = f.user_id
+        WHERE f.recruiter_id = #{recruiterId}
+        ORDER BY f.created_at DESC, f.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByRecruiter" resultType="long">
+        SELECT COUNT(1) FROM boss_application.app_candidate_favorite WHERE recruiter_id = #{recruiterId}
+    </select>
+
+</mapper>

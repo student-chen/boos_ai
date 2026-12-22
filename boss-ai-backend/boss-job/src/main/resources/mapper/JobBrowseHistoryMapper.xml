@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.job.mapper.JobBrowseHistoryMapper">
+
+    <insert id="upsert">
+        INSERT INTO boss_job.job_browse_history(user_id, job_id) VALUES(#{userId}, #{jobId}) ON CONFLICT (user_id, job_id) DO UPDATE SET created_at = now()
+    </insert>
+
+    <select id="countToday" resultType="int">
+        SELECT COUNT(1) FROM boss_job.job_browse_history WHERE job_id = #{jobId} AND created_at &gt;= date_trunc('day', now())
+    </select>
+
+</mapper>

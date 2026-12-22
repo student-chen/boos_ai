@@ -1,0 +1,79 @@
+server:
+  port: 8089
+
+spring:
+  application:
+    name: boss-payment
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/${PG_DB:postgres}?stringtype=unspecified
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:1qaz2wsx@}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      pool-name: BossPaymentHikari
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DB:0}
+    timeout: 3000ms
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: ${NACOS_ENABLED:false}
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+        register-enabled: ${NACOS_ENABLED:false}
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:boss-dev}
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+boss:
+  cache:
+    type: ${CACHE_TYPE:memory}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:bossai-dev-jwt-secret-please-change-32bytes-min}
+    crypto:
+      aes-secret: ${AES_SECRET:bossai-dev-aes-secret-please-change}
+      hmac-secret: ${HMAC_SECRET:bossai-dev-hmac-secret-please-change}
+  payment:
+    mock-enabled: ${PAY_MOCK_ENABLED:true}
+    order-expire-minutes: ${ORDER_EXPIRE_MINUTES:30}
+    notification-url: ${NOTIFICATION_INTERNAL_URL:http://127.0.0.1:8088}
+    notify-enabled: ${PAY_NOTIFY_ENABLED:true}
+    callback-skew-seconds: ${PAY_CALLBACK_SKEW_SECONDS:300}
+    channels:
+      wechat-enabled: ${PAY_WECHAT_ENABLED:false}
+      alipay-enabled: ${PAY_ALIPAY_ENABLED:false}
+      offline-enabled: ${PAY_OFFLINE_ENABLED:false}
+      apple-enabled: ${PAY_APPLE_ENABLED:false}
+      offline-instructions: ${PAY_OFFLINE_INSTRUCTIONS:请线下对公转账并在备注中填写订单号，转账完成后联系客服确认到账}
+    gateway:
+      base-url: ${PAY_GATEWAY_URL:}
+      app-id: ${PAY_GATEWAY_APP_ID:}
+      secret: ${PAY_GATEWAY_SECRET:}
+      timeout-ms: ${PAY_GATEWAY_TIMEOUT_MS:5000}
+
+management:
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"

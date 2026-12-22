@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.user.mapper.CompanyProfileMapper">
+
+    <select id="selectProfile" resultType="java.util.LinkedHashMap">
+        SELECT id, name, short_name, logo, industry_code, scale_code, stage_code, city_code, district_code,
+               address, intro, website, business_license_no, business_license_url, legal_person,
+               registered_capital, to_char(founded_date, 'YYYY-MM-DD') AS founded_date,
+               benefits::text AS benefits_raw, photo_urls::text AS photo_urls_raw,
+               verify_status, verify_remark, verified_at, status, created_by, created_at, updated_at
+        FROM boss_user.u_company
+        WHERE id = #{companyId} AND deleted = 0
+    </select>
+
+    <select id="insertCompany" resultType="java.lang.Long">
+        INSERT INTO boss_user.u_company
+            (name, short_name, logo, industry_code, scale_code, stage_code, city_code, district_code,
+             address, intro, website, benefits, photo_urls, verify_status, status, created_by, created_at, updated_at)
+        VALUES
+            (#{name}, #{shortName}, #{logo}, #{industryCode}, #{scaleCode}, #{stageCode}, #{cityCode}, #{districtCode},
+             #{address}, #{intro}, #{website}, CAST(#{benefits} AS jsonb), CAST(#{photoUrls} AS jsonb),
+             #{verifyStatus}, 0, #{createdBy}, now(), now())
+        RETURNING id
+    </select>
+
+    <update id="updateProfile">
+        UPDATE boss_user.u_company
+        SET name = #{name}, short_name = #{shortName}, logo = #{logo}, industry_code = #{industryCode},
+            scale_code = #{scaleCode}, stage_code = #{stageCode}, city_code = #{cityCode},
+            district_code = #{districtCode}, address = #{address}, intro = #{intro}, website = #{website},
+            benefits = CAST(#{benefits} AS jsonb), photo_urls = CAST(#{photoUrls} AS jsonb), updated_at = now()
+        WHERE id = #{companyId} AND deleted = 0
+    </update>
+
+    <update id="updateVerifyMeta">
+        UPDATE boss_user.u_company
+        SET business_license_no = #{businessLicenseNo}, business_license_url = #{businessLicenseUrl},
+            legal_person = #{legalPerson}, registered_capital = #{registeredCapital},
+            founded_date = <choose><when test="foundedDate != null"><![CDATA[CAST(#{foundedDate} AS date)]]></when><otherwise>NULL</otherwise></choose>,
+            verify_status = #{verifyStatus}, verify_remark = #{verifyRemark},
+            verified_at = CASE WHEN #{verifyStatus} = 2 THEN COALESCE(verified_at, now()) ELSE NULL END,
+            updated_at = now()
+        WHERE id = #{companyId} AND deleted = 0
+    </update>
+
+    <update id="updateCompanyVerifyStatus">
+        UPDATE boss_user.u_company
+        SET verify_status = #{verifyStatus}, verify_remark = #{verifyRemark},
+            verified_at = CASE WHEN #{verifyStatus} = 2 THEN COALESCE(verified_at, now()) ELSE NULL END,
+            updated_at = now()
+        WHERE id = #{companyId} AND deleted = 0
+    </update>
+
+    <update id="updateRecruiterVerify">
+        UPDATE boss_user.u_recruiter
+        SET verify_status = #{verifyStatus}, updated_at = now()
+        WHERE company_id = #{companyId}
+    </update>
+
+    <select id="insertAudit" resultType="java.lang.Long">
+        INSERT INTO boss_user.u_company_audit (company_id, submit_by, status, snapshot)
+        VALUES (#{companyId}, #{submitBy}, 1, CAST(#{snapshot} AS jsonb))
+        RETURNING id
+    </select>
+
+    <update id="updatePendingAuditSnapshot">
+        UPDATE boss_user.u_company_audit
+        SET snapshot = CAST(#{snapshot} AS jsonb)
+        WHERE company_id = #{companyId} AND status = 1
+    </update>
+
+    <select id="selectAudits" resultType="java.util.LinkedHashMap">
+        SELECT id, submit_by, status, remark, reviewer_id, snapshot::text AS snapshot_raw, created_at, reviewed_at
+        FROM boss_user.u_company_audit
+        WHERE company_id = #{companyId}
+        ORDER BY id DESC
+        LIMIT 20
+    </select>
+
+</mapper>

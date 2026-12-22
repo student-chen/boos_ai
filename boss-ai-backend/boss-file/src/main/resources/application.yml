@@ -1,0 +1,78 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: boss-file
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 25MB
+      max-request-size: 30MB
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/${PG_DB:postgres}?stringtype=unspecified
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:1qaz2wsx@}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+      connection-timeout: 10000
+      pool-name: BossFileHikari
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DB:0}
+    timeout: 3000ms
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: ${NACOS_ENABLED:false}
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+        register-enabled: ${NACOS_ENABLED:false}
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:boss-dev}
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+boss:
+  cache:
+    type: ${CACHE_TYPE:memory}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:bossai-dev-jwt-secret-please-change-32bytes-min}
+    crypto:
+      aes-secret: ${AES_SECRET:bossai-dev-aes-secret-please-change}
+      hmac-secret: ${HMAC_SECRET:bossai-dev-hmac-secret-please-change}
+  file:
+    storage-root: ${FILE_STORAGE_ROOT:F:/boss_ai/data/files}
+    storage-provider: ${FILE_STORAGE_PROVIDER:local}
+    http-storage:
+      endpoint: ${FILE_HTTP_ENDPOINT:}
+      api-key: ${FILE_HTTP_API_KEY:}
+      sign-secret: ${FILE_HTTP_SIGN_SECRET:}
+      timeout-ms: ${FILE_HTTP_TIMEOUT_MS:5000}
+    public-base-url: ${FILE_PUBLIC_BASE:http://127.0.0.1:8080}
+    url-expire-seconds: ${FILE_URL_EXPIRE:300}
+    presign-expire-seconds: ${FILE_PRESIGN_EXPIRE:900}
+
+management:
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"

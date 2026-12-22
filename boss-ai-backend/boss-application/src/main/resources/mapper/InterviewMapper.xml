@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.application.mapper.InterviewMapper">
+
+    <select id="selectByApplication" resultType="com.bossai.application.entity.InterviewEntity">
+        SELECT * FROM boss_application.app_interview WHERE application_id = #{applicationId} ORDER BY start_time ASC, id ASC
+    </select>
+
+    <select id="selectUserList" resultType="com.bossai.application.entity.InterviewEntity">
+        SELECT * FROM boss_application.app_interview
+        WHERE user_id = #{userId}
+        <if test="status != null"> AND status = #{status} </if>
+        ORDER BY start_time ASC, id ASC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countUserList" resultType="long">
+        SELECT COUNT(1) FROM boss_application.app_interview
+        WHERE user_id = #{userId}
+        <if test="status != null"> AND status = #{status} </if>
+    </select>
+
+    <select id="selectRecruiterList" resultType="com.bossai.application.entity.InterviewEntity">
+        SELECT * FROM boss_application.app_interview
+        WHERE company_id = #{companyId}
+        <if test="status != null"> AND status = #{status} </if>
+        <if test="jobId != null"> AND job_id = #{jobId} </if>
+        <if test="startDate != null and startDate != &quot;&quot;"> AND start_time &gt;= CAST(#{startDate} AS timestamptz) </if>
+        <if test="endDate != null and endDate != &quot;&quot;"> AND start_time &lt; CAST(#{endDate} AS timestamptz) + interval '1 day' </if>
+        ORDER BY start_time ASC, id ASC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countRecruiterList" resultType="long">
+        SELECT COUNT(1) FROM boss_application.app_interview
+        WHERE company_id = #{companyId}
+        <if test="status != null"> AND status = #{status} </if>
+        <if test="jobId != null"> AND job_id = #{jobId} </if>
+        <if test="startDate != null and startDate != &quot;&quot;"> AND start_time &gt;= CAST(#{startDate} AS timestamptz) </if>
+        <if test="endDate != null and endDate != &quot;&quot;"> AND start_time &lt; CAST(#{endDate} AS timestamptz) + interval '1 day' </if>
+    </select>
+
+    <select id="selectRemind1h" resultType="com.bossai.application.entity.InterviewEntity">
+        SELECT * FROM boss_application.app_interview
+        WHERE status IN (0, 1) AND remind_1h_at IS NULL
+          AND start_time &gt; now() AND start_time &lt;= now() + interval '1 hour'
+        ORDER BY start_time ASC, id ASC LIMIT 200
+    </select>
+
+    <select id="selectRemind24h" resultType="com.bossai.application.entity.InterviewEntity">
+        SELECT * FROM boss_application.app_interview
+        WHERE status IN (0, 1) AND remind_24h_at IS NULL
+          AND start_time &gt; now() + interval '1 hour' AND start_time &lt;= now() + interval '24 hours'
+        ORDER BY start_time ASC, id ASC LIMIT 200
+    </select>
+
+    <update id="markRemind1h">
+        UPDATE boss_application.app_interview
+        SET remind_1h_at = now(), remind_24h_at = COALESCE(remind_24h_at, now()), updated_at = now()
+        WHERE id = #{id} AND remind_1h_at IS NULL AND status IN (0, 1)
+    </update>
+
+    <update id="markRemind24h">
+        UPDATE boss_application.app_interview
+        SET remind_24h_at = now(), updated_at = now()
+        WHERE id = #{id} AND remind_24h_at IS NULL AND status IN (0, 1)
+    </update>
+
+    <update id="autoCompleteExpired">
+        UPDATE boss_application.app_interview
+        SET status = 5, updated_at = now()
+        WHERE status = 1
+          AND start_time + (duration_min * interval '1 minute') + interval '2 hours' &lt;= now()
+    </update>
+
+</mapper>

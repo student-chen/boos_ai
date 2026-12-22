@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.user.mapper.FeedbackMapper">
+
+    <select id="insertFeedback" resultType="java.lang.Long">
+        INSERT INTO boss_ops.sys_feedback (user_id, user_role, content, images, contact)
+        VALUES (#{userId}, #{userRole}, #{content}, CAST(#{images} AS jsonb), #{contact})
+        RETURNING id
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(1) FROM boss_ops.sys_feedback WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectByUser" resultType="java.util.LinkedHashMap">
+        SELECT id, user_role, content, images::text AS images_raw, contact, status, reply, replied_at, created_at
+        FROM boss_ops.sys_feedback
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectById" resultType="java.util.LinkedHashMap">
+        SELECT id, user_role, content, images::text AS images_raw, contact, status, reply, replied_at, created_at
+        FROM boss_ops.sys_feedback
+        WHERE id = #{id}
+    </select>
+
+</mapper>

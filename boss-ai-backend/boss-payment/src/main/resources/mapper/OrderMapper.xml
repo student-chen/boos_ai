@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.payment.mapper.OrderMapper">
+
+    <select id="selectByOrderNo" resultType="com.bossai.payment.entity.PayOrderEntity">
+        SELECT * FROM boss_payment.pay_order WHERE order_no = #{orderNo} LIMIT 1
+    </select>
+
+    <select id="selectByIdem" resultType="com.bossai.payment.entity.PayOrderEntity">
+        SELECT * FROM boss_payment.pay_order WHERE user_id = #{userId} AND idempotency_key = #{idemKey} LIMIT 1
+    </select>
+
+    <update id="casPaid">
+        UPDATE boss_payment.pay_order SET status = 1, pay_no = #{payNo}, paid_at = #{paidAt}, pay_channel = #{payChannel}, updated_at = NOW() WHERE id = #{id} AND status IN (0, 5)
+    </update>
+
+    <update id="casPayFailed">
+        UPDATE boss_payment.pay_order SET status = 5, updated_at = NOW() WHERE id = #{id} AND status = 0
+    </update>
+
+    <update id="casCancel">
+        UPDATE boss_payment.pay_order SET status = 2, updated_at = NOW() WHERE id = #{id} AND status = 0
+    </update>
+
+    <update id="casClose">
+        UPDATE boss_payment.pay_order SET status = 3, updated_at = NOW() WHERE id = #{id} AND status = 0
+    </update>
+
+    <update id="closeExpired">
+        UPDATE boss_payment.pay_order SET status = 3, updated_at = NOW() WHERE status = 0 AND expire_at &lt; NOW()
+    </update>
+
+    <update id="casRefunded">
+        UPDATE boss_payment.pay_order SET status = 4, updated_at = NOW() WHERE id = #{id} AND status = 1
+    </update>
+
+</mapper>

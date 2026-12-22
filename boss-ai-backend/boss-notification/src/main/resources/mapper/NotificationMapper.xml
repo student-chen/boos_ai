@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.notification.mapper.NotificationMapper">
+
+    <select id="selectListByFilter" resultType="com.bossai.notification.entity.NotificationEntity">
+        SELECT * FROM boss_notification.ntc_notification WHERE user_id = #{userId}
+        <if test="userRole != null"> AND user_role = #{userRole}</if>
+        <if test="type != null"> AND type = #{type}</if>
+        <if test="isRead != null"> AND is_read = #{isRead}</if>
+        ORDER BY created_at DESC, id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByFilter" resultType="long">
+        SELECT COUNT(1) FROM boss_notification.ntc_notification WHERE user_id = #{userId}
+        <if test="userRole != null"> AND user_role = #{userRole}</if>
+        <if test="type != null"> AND type = #{type}</if>
+        <if test="isRead != null"> AND is_read = #{isRead}</if>
+    </select>
+
+    <select id="countUnreadByType" resultType="java.util.Map">
+        SELECT type AS "type", COUNT(1) AS "cnt" FROM boss_notification.ntc_notification
+        WHERE user_id = #{userId} AND is_read = 0
+        <if test="userRole != null"> AND user_role = #{userRole}</if>
+        GROUP BY type
+    </select>
+
+    <update id="markReadByIds">
+        UPDATE boss_notification.ntc_notification SET is_read = 1, read_at = NOW()
+        WHERE user_id = #{userId} AND is_read = 0 AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <update id="markReadAll">
+        UPDATE boss_notification.ntc_notification SET is_read = 1, read_at = NOW()
+        WHERE user_id = #{userId} AND is_read = 0
+        <if test="userRole != null"> AND user_role = #{userRole}</if>
+        <if test="type != null"> AND type = #{type}</if>
+    </update>
+
+    <delete id="deleteOlderThan"><![CDATA[
+        DELETE FROM boss_notification.ntc_notification
+        WHERE id IN (
+            SELECT id FROM boss_notification.ntc_notification
+            WHERE created_at < now() - (CAST(#{days} AS int) * interval '1 day')
+            ORDER BY id ASC LIMIT #{limit}
+        )
+    ]]></delete>
+
+</mapper>

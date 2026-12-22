@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.security">
+    <select id="loadRoles_1" resultType="java.util.Map"><![CDATA[SELECT r.role_code FROM boss_ops.sys_admin_role ar JOIN boss_ops.sys_role r ON r.id = ar.role_id WHERE ar.admin_id = #{p0} AND r.status = 0 ORDER BY r.id]]></select>
+    <select id="loadMenus_1" resultType="java.util.Map"><![CDATA[SELECT r.role_code FROM boss_ops.sys_admin_role ar JOIN boss_ops.sys_role r ON r.id = ar.role_id WHERE ar.admin_id = #{p0} AND r.status = 0]]></select>
+    <update id="afterCompletion_1"><![CDATA[INSERT INTO boss_ops.sys_operation_log (admin_id, admin_name, module, action, method, request_uri, params, ip, ua, duration_ms, status, error_msg) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6},#{p7},#{p8},#{p9},#{p10},#{p11})]]></update>
+    <select id="preHandle_1" resultType="java.util.Map"><![CDATA[SELECT r.role_code FROM boss_ops.sys_admin_role ar JOIN boss_ops.sys_role r ON r.id = ar.role_id WHERE ar.admin_id = #{p0} AND r.status = 0]]></select>
+    <select id="preHandle_2" resultType="java.util.Map"><![CDATA[SELECT id, username, nickname, avatar, status FROM boss_ops.sys_admin WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="loadMenus_2" resultType="java.util.Map"><![CDATA[SELECT id, parent_id, menu_type, name, path, component, perms, icon, sort, visible FROM boss_ops.sys_menu WHERE status = 0 ORDER BY sort, id]]></select>
+    <select id="loadMenus_3" resultType="java.util.Map"><![CDATA[SELECT DISTINCT m.id, m.parent_id, m.menu_type, m.name, m.path, m.component, m.perms, m.icon, m.sort, m.visible FROM boss_ops.sys_menu m JOIN boss_ops.sys_role_menu rm ON rm.menu_id = m.id JOIN boss_ops.sys_admin_role ar ON ar.role_id = rm.role_id JOIN boss_ops.sys_role r ON r.id = ar.role_id AND r.status = 0 WHERE ar.admin_id = #{p0} AND m.status = 0 ORDER BY m.sort, m.id]]></select>
+</mapper>

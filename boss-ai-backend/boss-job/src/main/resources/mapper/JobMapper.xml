@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.job.mapper.JobMapper">
+
+    <select id="selectPublicPage" resultType="com.bossai.job.vo.JobListItemVO">
+        SELECT j.id, j.job_no, j.company_id, j.recruiter_id, j.publisher_id, j.title, j.category_id, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.headcount, j.status, j.refresh_at, j.top_until, j.urgent_until, j.view_count, j.chat_count, j.apply_count, j.favorite_count, j.created_at, j.updated_at, j.benefits::text AS benefits_raw, cat.name AS category_name, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, c.verify_status AS company_verify_status
+        FROM boss_job.job j LEFT JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at &gt; now())
+        <if test="q.keyword != null and q.keyword != ''"> AND (j.title ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%')) </if>
+        <if test="q.companyId != null"> AND j.company_id = #{q.companyId} </if>
+        <if test="q.cityCode != null and q.cityCode != ''"> AND j.city_code = #{q.cityCode} </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND j.category_id IN <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach> </if>
+        <if test="q.salaryMin != null"> AND j.salary_max &gt;= #{q.salaryMin} </if>
+        <if test="q.salaryMax != null"> AND j.salary_min &lt;= #{q.salaryMax} </if>
+        <if test="q.experienceCode != null and q.experienceCode != ''"> AND j.experience_code = #{q.experienceCode} </if>
+        <if test="q.degreeCode != null and q.degreeCode != ''"> AND j.degree_code = #{q.degreeCode} </if>
+        <if test="q.jobType != null"> AND j.job_type = #{q.jobType} </if>
+        ORDER BY
+        <choose>
+            <when test="'new'.equals(q.sort)"> j.refresh_at DESC NULLS LAST, j.id DESC</when>
+            <when test="'salary'.equals(q.sort)"> j.salary_max DESC, j.id DESC</when>
+            <otherwise> CASE WHEN j.top_until IS NOT NULL AND j.top_until &gt; now() THEN 0 ELSE 1 END, j.refresh_at DESC NULLS LAST, j.id DESC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countPublic" resultType="long">
+        SELECT COUNT(1)
+        FROM boss_job.job j LEFT JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id
+        WHERE j.deleted = 0 AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at &gt; now())
+        <if test="q.keyword != null and q.keyword != ''"> AND (j.title ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{q.keyword} AS text) || '%')) </if>
+        <if test="q.companyId != null"> AND j.company_id = #{q.companyId} </if>
+        <if test="q.cityCode != null and q.cityCode != ''"> AND j.city_code = #{q.cityCode} </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND j.category_id IN <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach> </if>
+        <if test="q.salaryMin != null"> AND j.salary_max &gt;= #{q.salaryMin} </if>
+        <if test="q.salaryMax != null"> AND j.salary_min &lt;= #{q.salaryMax} </if>
+        <if test="q.experienceCode != null and q.experienceCode != ''"> AND j.experience_code = #{q.experienceCode} </if>
+        <if test="q.degreeCode != null and q.degreeCode != ''"> AND j.degree_code = #{q.degreeCode} </if>
+        <if test="q.jobType != null"> AND j.job_type = #{q.jobType} </if>
+    </select>
+
+    <select id="selectJobDetail" resultType="com.bossai.job.vo.JobDetailVO">
+        SELECT j.id, j.job_no, j.company_id, j.recruiter_id, j.publisher_id, j.title, j.category_id, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.headcount, j.status, j.refresh_at, j.top_until, j.urgent_until, j.view_count, j.chat_count, j.apply_count, j.favorite_count, j.created_at, j.updated_at, j.benefits::text AS benefits_raw, cat.name AS category_name, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, c.verify_status AS company_verify_status
+        , j.address, j.lng, j.lat, j.description, j.audit_remark, j.online_at
+        FROM boss_job.job j LEFT JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id
+        WHERE j.deleted = 0 AND j.id = #{id}
+        <if test="onlyOnline"> AND j.status = 2 AND (j.expire_at IS NULL OR j.expire_at &gt; now())</if>
+    </select>
+
+    <select id="selectCompanyCard" resultType="com.bossai.job.vo.CompanyCardVO">
+        SELECT id, name, short_name, logo, industry_code, scale_code, stage_code, city_code, district_code, address, lng, lat, intro, verify_status, benefits::text AS benefits_raw, photo_urls::text AS photo_urls_raw FROM boss_user.u_company WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="searchCompanies" resultType="com.bossai.job.vo.CompanySearchItemVO">
+        SELECT id, name, short_name, logo, industry_code, scale_code, city_code, verify_status
+        FROM boss_user.u_company
+        WHERE deleted = 0 AND status = 0 AND verify_status = 2
+        <if test="keyword != null and keyword != ''"> AND (name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR short_name ILIKE ('%' || CAST(#{keyword} AS text) || '%')) </if>
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectFavoritePage" resultType="com.bossai.job.vo.JobListItemVO">
+        SELECT j.id, j.job_no, j.company_id, j.recruiter_id, j.publisher_id, j.title, j.category_id, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.headcount, j.status, j.refresh_at, j.top_until, j.urgent_until, j.view_count, j.chat_count, j.apply_count, j.favorite_count, j.created_at, j.updated_at, j.benefits::text AS benefits_raw, cat.name AS category_name, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, c.verify_status AS company_verify_status
+        FROM boss_job.job j INNER JOIN boss_job.job_favorite f ON f.job_id = j.id AND f.user_id = #{userId} LEFT JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id
+        WHERE j.deleted = 0 ORDER BY f.created_at DESC, f.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countFavorites" resultType="long">
+        SELECT COUNT(1) FROM boss_job.job_favorite f INNER JOIN boss_job.job j ON j.id = f.job_id AND j.deleted = 0 WHERE f.user_id = #{userId}
+    </select>
+
+    <select id="selectBrowsePage" resultType="com.bossai.job.vo.JobListItemVO">
+        SELECT j.id, j.job_no, j.company_id, j.recruiter_id, j.publisher_id, j.title, j.category_id, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.headcount, j.status, j.refresh_at, j.top_until, j.urgent_until, j.view_count, j.chat_count, j.apply_count, j.favorite_count, j.created_at, j.updated_at, j.benefits::text AS benefits_raw, cat.name AS category_name, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, c.verify_status AS company_verify_status
+        , h.created_at AS action_at
+        FROM boss_job.job j INNER JOIN boss_job.job_browse_history h ON h.job_id = j.id AND h.user_id = #{userId} LEFT JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id
+        WHERE j.deleted = 0 ORDER BY h.created_at DESC, h.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countBrowse" resultType="long">
+        SELECT COUNT(1) FROM boss_job.job_browse_history h INNER JOIN boss_job.job j ON j.id = h.job_id AND j.deleted = 0 WHERE h.user_id = #{userId}
+    </select>
+
+    <select id="selectRecruiterPage" resultType="com.bossai.job.vo.JobListItemVO">
+        SELECT j.id, j.job_no, j.company_id, j.recruiter_id, j.publisher_id, j.title, j.category_id, j.salary_min, j.salary_max, j.salary_months, j.city_code, j.district_code, j.business_area, j.experience_code, j.degree_code, j.job_type, j.headcount, j.status, j.refresh_at, j.top_until, j.urgent_until, j.view_count, j.chat_count, j.apply_count, j.favorite_count, j.created_at, j.updated_at, j.benefits::text AS benefits_raw, cat.name AS category_name, c.name AS company_name, c.short_name AS company_short_name, c.logo AS company_logo, c.industry_code, c.scale_code, c.stage_code, c.verify_status AS company_verify_status
+        , j.address, j.online_at
+        FROM boss_job.job j LEFT JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id
+        WHERE j.deleted = 0
+        <if test="mine"> AND j.recruiter_id = #{recruiterId} </if>
+        <if test="!mine"> AND j.company_id = #{companyId} </if>
+        <if test="q.status != null"> AND j.status = #{q.status} </if>
+        <if test="q.keyword != null and q.keyword != ''"> AND j.title ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND j.category_id IN <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach> </if>
+        ORDER BY j.updated_at DESC, j.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countRecruiter" resultType="long">
+        SELECT COUNT(1)
+        FROM boss_job.job j LEFT JOIN boss_user.u_company c ON c.id = j.company_id AND c.deleted = 0 LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id
+        WHERE j.deleted = 0
+        <if test="mine"> AND j.recruiter_id = #{recruiterId} </if>
+        <if test="!mine"> AND j.company_id = #{companyId} </if>
+        <if test="q.status != null"> AND j.status = #{q.status} </if>
+        <if test="q.keyword != null and q.keyword != ''"> AND j.title ILIKE ('%' || CAST(#{q.keyword} AS text) || '%') </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND j.category_id IN <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach> </if>
+    </select>
+
+    <update id="incrView">
+        UPDATE boss_job.job SET view_count = view_count + 1 WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="addFavoriteCount">
+        UPDATE boss_job.job SET favorite_count = GREATEST(favorite_count + #{delta}, 0) WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <select id="selectOnlineIdsByCompany" resultType="java.lang.Long">
+        SELECT id FROM boss_job.job WHERE company_id = #{companyId} AND status = 2 AND deleted = 0
+        ORDER BY COALESCE(online_at, created_at) ASC, id ASC
+    </select>
+
+    <update id="offlineExcess">
+        UPDATE boss_job.job SET status = 4, updated_at = now() WHERE id = #{id} AND status = 2 AND deleted = 0
+    </update>
+
+    <select id="countCompanyAudits" resultType="long">
+        SELECT COUNT(1) FROM boss_user.u_company_audit WHERE company_id = #{companyId}
+    </select>
+
+    <select id="selectExpireDueIds" resultType="java.lang.Long">
+        SELECT id FROM boss_job.job
+        WHERE deleted = 0 AND status = 2 AND expire_at IS NOT NULL AND expire_at &lt;= now()
+        ORDER BY expire_at ASC, id ASC LIMIT #{limit}
+    </select>
+
+    <update id="expireJob">
+        UPDATE boss_job.job SET status = 6, updated_at = now()
+        WHERE id = #{id} AND deleted = 0 AND status = 2 AND expire_at IS NOT NULL AND expire_at &lt;= now()
+    </update>
+
+</mapper>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.payment.mapper.AssetLogMapper">
+
+    <select id="selectByBizKey" resultType="com.bossai.payment.entity.PayAssetLogEntity">
+        SELECT * FROM boss_payment.pay_asset_log WHERE biz_type = #{bizType} AND biz_id = #{bizId} AND asset_type = #{assetType} ORDER BY id LIMIT 1
+    </select>
+
+    <select id="selectByBiz" resultType="com.bossai.payment.entity.PayAssetLogEntity">
+        SELECT * FROM boss_payment.pay_asset_log WHERE biz_type = #{bizType} AND biz_id = #{bizId} ORDER BY id
+    </select>
+
+    <select id="countByBizUser" resultType="int">
+        SELECT COUNT(1) FROM boss_payment.pay_asset_log WHERE biz_type = #{bizType} AND biz_id = #{bizId} AND user_id = #{userId} AND user_role = #{userRole} AND asset_type = #{assetType}
+    </select>
+
+</mapper>

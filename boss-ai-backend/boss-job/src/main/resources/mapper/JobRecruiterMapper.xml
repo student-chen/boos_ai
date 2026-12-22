@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.job.mapper.JobRecruiterMapper">
+
+    <select id="selectCard" resultType="com.bossai.job.vo.RecruiterCardVO">
+        SELECT r.id, COALESCE(NULLIF(r.real_name, ''), NULLIF(u.nickname, ''), '招聘者') AS name, r.position_title, u.avatar FROM boss_user.u_recruiter r LEFT JOIN boss_user.u_user u ON u.id = r.user_id AND u.deleted = 0 WHERE r.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.bossai.job.entity.JobRecruiterEntity">
+        SELECT * FROM boss_user.u_recruiter WHERE user_id = #{userId} ORDER BY id ASC LIMIT 1
+    </select>
+
+</mapper>

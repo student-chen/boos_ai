@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.system">
+    <update id="deleteVersion_1"><![CDATA[DELETE FROM boss_ops.sys_app_version WHERE id = #{p0}]]></update>
+    <select id="versionStatus_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_app_version WHERE id = #{p0}]]></select>
+    <update id="versionStatus_2"><![CDATA[UPDATE boss_ops.sys_app_version SET status = #{p0}, published_at = CASE WHEN #{p1} = 0 THEN now() ELSE published_at END, updated_at = now() WHERE id = #{p2}]]></update>
+    <select id="updateVersion_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_app_version WHERE id = #{p0}]]></select>
+    <update id="updateVersion_2"><![CDATA[UPDATE boss_ops.sys_app_version SET version_name = COALESCE(#{p0}, version_name), version_code = COALESCE(#{p1}, version_code), download_url = COALESCE(#{p2}, download_url), force_update = COALESCE(#{p3}, force_update), release_note = COALESCE(#{p4}, release_note), status = COALESCE(#{p5}, status), updated_at = now() WHERE id = #{p6}]]></update>
+    <select id="createVersion_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_app_version WHERE id = #{p0}]]></select>
+    <select id="createVersion_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_app_version (platform, version_name, version_code, download_url, force_update, release_note, status, published_at) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6},#{p7}) RETURNING id]]></select>
+    <select id="createVersion_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_app_version WHERE platform = #{p0} AND version_code = #{p1}]]></select>
+    <select id="testTemplate_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_notification.ntc_template WHERE id = #{p0}]]></select>
+    <select id="templateStatus_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_notification.ntc_template WHERE id = #{p0}]]></select>
+    <update id="templateStatus_2"><![CDATA[UPDATE boss_notification.ntc_template SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <update id="deleteTemplate_1"><![CDATA[DELETE FROM boss_notification.ntc_template WHERE id = #{p0}]]></update>
+    <select id="updateTemplate_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_notification.ntc_template WHERE id = #{p0}]]></select>
+    <update id="updateTemplate_2"><![CDATA[UPDATE boss_notification.ntc_template SET title_tpl = COALESCE(#{p0}, title_tpl), content_tpl = COALESCE(#{p1}, content_tpl), third_tpl_id = COALESCE(#{p2}, third_tpl_id), status = COALESCE(#{p3}, status), remark = COALESCE(#{p4}, remark), channel = COALESCE(#{p5}, channel), updated_at = now() WHERE id = #{p6}]]></update>
+    <select id="createTemplate_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_notification.ntc_template WHERE id = #{p0}]]></select>
+    <select id="createTemplate_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_notification.ntc_template (code, channel, title_tpl, content_tpl, third_tpl_id, status, remark) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6}) RETURNING id]]></select>
+    <select id="createTemplate_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_notification.ntc_template WHERE code = #{p0}]]></select>
+    <select id="updateConfig_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_config WHERE config_key = #{p0}]]></select>
+    <update id="updateConfig_2"><![CDATA[INSERT INTO boss_ops.sys_config (config_key, config_value, config_name, remark, updated_by) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4})]]></update>
+    <update id="updateConfig_3"><![CDATA[UPDATE boss_ops.sys_config SET config_value = #{p0}, remark = COALESCE(#{p1}, remark), updated_by = #{p2}, updated_at = now() WHERE config_key = #{p3}]]></update>
+    <select id="config_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_config WHERE config_key = #{p0}]]></select>
+    <update id="deleteRegion_1"><![CDATA[DELETE FROM boss_ops.sys_region WHERE code = #{p0}]]></update>
+    <select id="deleteRegion_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_region WHERE parent_code = #{p0}]]></select>
+    <update id="regionHot_1"><![CDATA[UPDATE boss_ops.sys_region SET hot = #{p0} WHERE code = #{p1}]]></update>
+    <update id="regionHot_2"><![CDATA[UPDATE boss_ops.sys_region SET hot = 1 WHERE code = #{p0}]]></update>
+    <update id="regionHot_3"><![CDATA[UPDATE boss_ops.sys_region SET hot = 0 WHERE level = 2]]></update>
+    <select id="updateRegion_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_region WHERE code = #{p0}]]></select>
+    <update id="updateRegion_2"><![CDATA[UPDATE boss_ops.sys_region SET name = COALESCE(#{p0}, name), pinyin = COALESCE(#{p1}, pinyin), hot = COALESCE(#{p2}, hot), status = COALESCE(#{p3}, status), parent_code = COALESCE(#{p4}, parent_code) WHERE code = #{p5}]]></update>
+    <select id="updateRegion_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_region WHERE code = #{p0}]]></select>
+    <select id="createRegion_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_region WHERE code = #{p0}]]></select>
+    <update id="createRegion_2"><![CDATA[INSERT INTO boss_ops.sys_region (code, parent_code, name, level, pinyin, hot, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6})]]></update>
+    <select id="createRegion_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_region WHERE code = #{p0}]]></select>
+    <update id="deleteDictItem_1"><![CDATA[DELETE FROM boss_ops.sys_dict_item WHERE id = #{p0}]]></update>
+    <select id="updateDictItem_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_dict_item WHERE id = #{p0}]]></select>
+    <update id="updateDictItem_2"><![CDATA[UPDATE boss_ops.sys_dict_item SET dict_label = COALESCE(#{p0}, dict_label), sort = COALESCE(#{p1}, sort), extra = COALESCE(#{p2}::jsonb, extra), status = COALESCE(#{p3}, status), updated_at = now() WHERE id = #{p4}]]></update>
+    <select id="createDictItem_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_dict_item WHERE id = #{p0}]]></select>
+    <select id="createDictItem_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_dict_item (dict_type, dict_value, dict_label, sort, extra, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4}::jsonb,#{p5}) RETURNING id]]></select>
+    <select id="createDictItem_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_dict_item WHERE dict_type = #{p0} AND dict_value = #{p1}]]></select>
+    <update id="deleteDictType_1"><![CDATA[DELETE FROM boss_ops.sys_dict_type WHERE id = #{p0}]]></update>
+    <update id="deleteDictType_2"><![CDATA[DELETE FROM boss_ops.sys_dict_item WHERE dict_type = #{p0}]]></update>
+    <select id="deleteDictType_3" resultType="java.util.Map"><![CDATA[SELECT dict_type FROM boss_ops.sys_dict_type WHERE id = #{p0}]]></select>
+    <select id="updateDictType_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_dict_type WHERE id = #{p0}]]></select>
+    <update id="updateDictType_2"><![CDATA[UPDATE boss_ops.sys_dict_type SET dict_name = COALESCE(#{p0}, dict_name), status = COALESCE(#{p1}, status), remark = COALESCE(#{p2}, remark), updated_at = now() WHERE id = #{p3}]]></update>
+    <select id="createDictType_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_dict_type WHERE id = #{p0}]]></select>
+    <select id="createDictType_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_dict_type (dict_type, dict_name, status, remark) VALUES (#{p0},#{p1},#{p2},#{p3}) RETURNING id]]></select>
+    <select id="createDictType_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_dict_type WHERE dict_type = #{p0}]]></select>
+    <select id="requireMenu_1" resultType="java.util.Map"><![CDATA[SELECT id FROM boss_ops.sys_menu WHERE id = #{p0}]]></select>
+    <update id="deleteMenu_1"><![CDATA[DELETE FROM boss_ops.sys_menu WHERE id = #{p0}]]></update>
+    <update id="deleteMenu_2"><![CDATA[DELETE FROM boss_ops.sys_role_menu WHERE menu_id = #{p0}]]></update>
+    <select id="deleteMenu_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_menu WHERE parent_id = #{p0}]]></select>
+    <select id="updateMenu_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_menu WHERE id = #{p0}]]></select>
+    <update id="updateMenu_2"><![CDATA[UPDATE boss_ops.sys_menu SET parent_id = COALESCE(#{p0}, parent_id), menu_type = COALESCE(#{p1}, menu_type), name = COALESCE(#{p2}, name), path = COALESCE(#{p3}, path), component = COALESCE(#{p4}, component), perms = COALESCE(#{p5}, perms), icon = COALESCE(#{p6}, icon), sort = COALESCE(#{p7}, sort), visible = COALESCE(#{p8}, visible), status = COALESCE(#{p9}, status), updated_at = now() WHERE id = #{p10}]]></update>
+    <select id="createMenu_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_menu WHERE id = #{p0}]]></select>
+    <select id="createMenu_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_menu (parent_id, menu_type, name, path, component, perms, icon, sort, visible, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6},#{p7},#{p8},#{p9}) RETURNING id]]></select>
+    <select id="menuTree_1" resultType="java.util.Map"><![CDATA[SELECT id, parent_id, menu_type, name, path, component, perms, icon, sort, visible, status, created_at FROM boss_ops.sys_menu ORDER BY sort, id]]></select>
+    <update id="saveRoleMenus_1"><![CDATA[INSERT INTO boss_ops.sys_role_menu (role_id, menu_id) VALUES (#{p0}, #{p1}) ON CONFLICT (role_id, menu_id) DO NOTHING]]></update>
+    <update id="saveRoleMenus_2"><![CDATA[DELETE FROM boss_ops.sys_role_menu WHERE role_id = #{p0}]]></update>
+    <select id="requireRole_1" resultType="java.util.Map"><![CDATA[SELECT id FROM boss_ops.sys_role WHERE id = #{p0}]]></select>
+    <update id="deleteRole_1"><![CDATA[DELETE FROM boss_ops.sys_role WHERE id = #{p0}]]></update>
+    <update id="deleteRole_2"><![CDATA[DELETE FROM boss_ops.sys_role_menu WHERE role_id = #{p0}]]></update>
+    <select id="deleteRole_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_admin_role WHERE role_id = #{p0}]]></select>
+    <select id="deleteRole_4" resultType="java.util.Map"><![CDATA[SELECT role_code FROM boss_ops.sys_role WHERE id = #{p0}]]></select>
+    <select id="roleStatus_1" resultType="java.util.Map"><![CDATA[SELECT id, role_code, role_name, status FROM boss_ops.sys_role WHERE id = #{p0}]]></select>
+    <update id="roleStatus_2"><![CDATA[UPDATE boss_ops.sys_role SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="setRoleMenus_1" resultType="java.util.Map"><![CDATA[SELECT r.id, r.role_code, (SELECT coalesce(json_agg(rm.menu_id), '[]'::json) FROM boss_ops.sys_role_menu rm WHERE rm.role_id = r.id) AS menu_ids FROM boss_ops.sys_role r WHERE r.id = #{p0}]]></select>
+    <select id="updateRole_1" resultType="java.util.Map"><![CDATA[SELECT id, role_code, role_name, data_scope, remark, status FROM boss_ops.sys_role WHERE id = #{p0}]]></select>
+    <update id="updateRole_2"><![CDATA[UPDATE boss_ops.sys_role SET role_name = COALESCE(#{p0}, role_name), remark = COALESCE(#{p1}, remark), data_scope = COALESCE(#{p2}, data_scope), updated_at = now() WHERE id = #{p3}]]></update>
+    <select id="createRole_1" resultType="java.util.Map"><![CDATA[SELECT id, role_code, role_name, data_scope, remark, status FROM boss_ops.sys_role WHERE id = #{p0}]]></select>
+    <select id="createRole_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_role (role_code, role_name, data_scope, remark, status) VALUES (#{p0},#{p1},#{p2},#{p3},0) RETURNING id]]></select>
+    <select id="createRole_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_role WHERE role_code = #{p0}]]></select>
+    <update id="saveAdminRoles_1"><![CDATA[INSERT INTO boss_ops.sys_admin_role (admin_id, role_id) VALUES (#{p0}, #{p1}) ON CONFLICT (admin_id, role_id) DO NOTHING]]></update>
+    <update id="saveAdminRoles_2"><![CDATA[DELETE FROM boss_ops.sys_admin_role WHERE admin_id = #{p0}]]></update>
+    <select id="requireAdmin_1" resultType="java.util.Map"><![CDATA[SELECT id FROM boss_ops.sys_admin WHERE id = #{p0} AND deleted = 0]]></select>
+    <update id="deleteAdmin_1"><![CDATA[UPDATE boss_ops.sys_admin SET deleted = 1, status = 1, updated_at = now() WHERE id = #{p0}]]></update>
+    <select id="setAdminRoles_1" resultType="java.util.Map"><![CDATA[SELECT a.id, a.username, (SELECT json_agg(r.role_code) FROM boss_ops.sys_admin_role ar JOIN boss_ops.sys_role r ON r.id = ar.role_id WHERE ar.admin_id = a.id) AS roles FROM boss_ops.sys_admin a WHERE a.id = #{p0}]]></select>
+    <update id="resetAdminPassword_1"><![CDATA[UPDATE boss_ops.sys_admin SET password = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="adminStatus_1" resultType="java.util.Map"><![CDATA[SELECT id, username, nickname, status FROM boss_ops.sys_admin WHERE id = #{p0}]]></select>
+    <update id="adminStatus_2"><![CDATA[UPDATE boss_ops.sys_admin SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="updateAdmin_1" resultType="java.util.Map"><![CDATA[SELECT id, username, nickname, avatar, email, status, last_login_at, created_at FROM boss_ops.sys_admin WHERE id = #{p0}]]></select>
+    <update id="updateAdmin_2"><![CDATA[UPDATE boss_ops.sys_admin SET nickname = COALESCE(#{p0}, nickname), email = COALESCE(#{p1}, email), avatar = COALESCE(#{p2}, avatar), updated_at = now() WHERE id = #{p3}]]></update>
+    <select id="createAdmin_1" resultType="java.util.Map"><![CDATA[SELECT id, username, nickname, email, status, created_at FROM boss_ops.sys_admin WHERE id = #{p0}]]></select>
+    <select id="createAdmin_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_admin (username, password, nickname, avatar, email, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},0) RETURNING id]]></select>
+    <select id="createAdmin_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_admin WHERE username = #{p0}]]></select>
+    <select id="requireDictType" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_dict_type WHERE id = #{p0}]]></select>
+    <select id="requireDictItem" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_dict_item WHERE id = #{p0}]]></select>
+    <select id="requireTemplate" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_notification.ntc_template WHERE id = #{p0}]]></select>
+    <select id="requireAppVersion" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_app_version WHERE id = #{p0}]]></select>
+    <select id="admins_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_admin a WHERE a.deleted = 0
+        <if test="keyword != null">AND (a.username ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR a.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="status != null">AND a.status = #{status}</if>
+    </select>
+    <select id="admins_list" resultType="java.util.Map">
+        SELECT a.id, a.username, a.nickname, a.avatar, a.email, a.status, a.last_login_at, a.last_login_ip, a.created_at,
+               (SELECT json_agg(json_build_object('id', r.id, 'roleCode', r.role_code, 'roleName', r.role_name))
+                FROM boss_ops.sys_admin_role ar JOIN boss_ops.sys_role r ON r.id = ar.role_id WHERE ar.admin_id = a.id) AS roles
+        FROM boss_ops.sys_admin a WHERE a.deleted = 0
+        <if test="keyword != null">AND (a.username ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR a.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="status != null">AND a.status = #{status}</if>
+        ORDER BY a.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="roles_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_role r WHERE 1=1
+        <if test="keyword != null">AND (r.role_code ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR r.role_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+    </select>
+    <select id="roles_list" resultType="java.util.Map">
+        SELECT r.id, r.role_code, r.role_name, r.data_scope, r.remark, r.status, r.created_at,
+               (SELECT coalesce(json_agg(rm.menu_id), '[]'::json) FROM boss_ops.sys_role_menu rm WHERE rm.role_id = r.id) AS menu_ids,
+               (SELECT count(*) FROM boss_ops.sys_admin_role ar WHERE ar.role_id = r.id) AS admin_count
+        FROM boss_ops.sys_role r WHERE 1=1
+        <if test="keyword != null">AND (r.role_code ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR r.role_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        ORDER BY r.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="dictTypes_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_dict_type d WHERE 1=1
+        <if test="keyword != null">AND (d.dict_type ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR d.dict_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+    </select>
+    <select id="dictTypes_list" resultType="java.util.Map">
+        SELECT d.id, d.dict_type, d.dict_name, d.status, d.remark, d.created_at, d.updated_at
+        FROM boss_ops.sys_dict_type d WHERE 1=1
+        <if test="keyword != null">AND (d.dict_type ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR d.dict_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        ORDER BY d.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="dictItems_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_dict_item i WHERE 1=1
+        <if test="dictType != null">AND i.dict_type = #{dictType}</if>
+        <if test="keyword != null">AND (i.dict_label ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR i.dict_value ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+    </select>
+    <select id="dictItems_list" resultType="java.util.Map">
+        SELECT i.id, i.dict_type, i.dict_value, i.dict_label, i.sort, i.extra, i.status, i.created_at, i.updated_at
+        FROM boss_ops.sys_dict_item i WHERE 1=1
+        <if test="dictType != null">AND i.dict_type = #{dictType}</if>
+        <if test="keyword != null">AND (i.dict_label ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR i.dict_value ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        ORDER BY i.dict_type, i.sort, i.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="regions_dynamic" resultType="java.util.Map">
+        SELECT r.code, r.parent_code, r.name, r.level, r.pinyin, r.lng, r.lat, r.hot, r.status
+        FROM boss_ops.sys_region r WHERE 1=1
+        <if test="parentCode != null">AND r.parent_code = #{parentCode}</if>
+        <if test="level != null">AND r.level = #{level}</if>
+        <if test="keyword != null">AND (r.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR r.code ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        ORDER BY r.level, r.code
+    </select>
+    <select id="configs_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_config c WHERE 1=1
+        <if test="keyword != null">AND (c.config_key ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.config_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+    </select>
+    <select id="configs_list" resultType="java.util.Map">
+        SELECT c.id, c.config_key, c.config_value, c.config_name, c.remark, c.updated_by, c.created_at, c.updated_at
+        FROM boss_ops.sys_config c WHERE 1=1
+        <if test="keyword != null">AND (c.config_key ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.config_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        ORDER BY c.config_key LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="templates_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_notification.ntc_template t WHERE 1=1
+        <if test="code != null">AND t.code ILIKE ('%' || CAST(#{code} AS text) || '%')</if>
+        <if test="channel != null">AND t.channel = #{channel}</if>
+        <if test="status != null">AND t.status = #{status}</if>
+    </select>
+    <select id="templates_list" resultType="java.util.Map">
+        SELECT t.id, t.code, t.channel, t.title_tpl, t.content_tpl, t.third_tpl_id, t.status, t.remark, t.created_at, t.updated_at
+        FROM boss_notification.ntc_template t WHERE 1=1
+        <if test="code != null">AND t.code ILIKE ('%' || CAST(#{code} AS text) || '%')</if>
+        <if test="channel != null">AND t.channel = #{channel}</if>
+        <if test="status != null">AND t.status = #{status}</if>
+        ORDER BY t.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="appVersions_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_app_version v WHERE 1=1
+        <if test="platform != null">AND v.platform = #{platform}</if>
+        <if test="status != null">AND v.status = #{status}</if>
+    </select>
+    <select id="appVersions_list" resultType="java.util.Map">
+        SELECT v.id, v.platform, v.version_name, v.version_code, v.download_url, v.force_update, v.release_note,
+               v.status, v.published_at, v.created_at, v.updated_at
+        FROM boss_ops.sys_app_version v WHERE 1=1
+        <if test="platform != null">AND v.platform = #{platform}</if>
+        <if test="status != null">AND v.status = #{status}</if>
+        ORDER BY v.platform, v.version_code DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="operationLogs_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_operation_log l WHERE 1=1
+        <if test="adminName != null">AND l.admin_name ILIKE ('%' || CAST(#{adminName} AS text) || '%')</if>
+        <if test="module != null">AND l.module ILIKE ('%' || CAST(#{module} AS text) || '%')</if>
+        <if test="status != null">AND l.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND l.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND l.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="operationLogs_list" resultType="java.util.Map">
+        SELECT l.id, l.admin_id, l.admin_name, l.module, l.action, l.method, l.request_uri, l.params, l.ip, l.ua, l.duration_ms, l.status, l.error_msg, l.created_at
+        FROM boss_ops.sys_operation_log l WHERE 1=1
+        <if test="adminName != null">AND l.admin_name ILIKE ('%' || CAST(#{adminName} AS text) || '%')</if>
+        <if test="module != null">AND l.module ILIKE ('%' || CAST(#{module} AS text) || '%')</if>
+        <if test="status != null">AND l.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND l.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND l.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY l.created_at DESC, l.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="loginLogs_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_login_log l WHERE 1=1
+        <if test="username != null">AND l.username ILIKE ('%' || CAST(#{username} AS text) || '%')</if>
+        <if test="status != null">AND l.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND l.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND l.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="loginLogs_list" resultType="java.util.Map">
+        SELECT l.id, l.admin_id, l.username, l.ip, l.ua, l.status, l.msg, l.created_at
+        FROM boss_ops.sys_login_log l WHERE 1=1
+        <if test="username != null">AND l.username ILIKE ('%' || CAST(#{username} AS text) || '%')</if>
+        <if test="status != null">AND l.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND l.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND l.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY l.created_at DESC, l.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

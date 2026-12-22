@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.im.mapper.LookupMapper">
+
+    <select id="selectJob" resultType="com.bossai.im.mapper.row.JobRow">
+        SELECT id, company_id, recruiter_id, title, salary_min, salary_max, salary_months, city_code, status, expire_at
+        FROM boss_job.job WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <update id="incrementJobChatCount">
+        UPDATE boss_job.job SET chat_count = chat_count + 1 WHERE id = #{id}
+    </update>
+
+    <select id="selectCompany" resultType="com.bossai.im.mapper.row.CompanyRow">
+        SELECT id, name, short_name, logo, verify_status, city_code FROM boss_user.u_company WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectRecruiterByUserId" resultType="com.bossai.im.mapper.row.RecruiterRow">
+        SELECT r.id, r.user_id, r.company_id, r.real_name, r.position_title, u.nickname, u.avatar FROM boss_user.u_recruiter r
+        LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE r.user_id = #{userId} LIMIT 1
+    </select>
+
+    <select id="selectRecruiterById" resultType="com.bossai.im.mapper.row.RecruiterRow">
+        SELECT r.id, r.user_id, r.company_id, r.real_name, r.position_title, u.nickname, u.avatar FROM boss_user.u_recruiter r
+        LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE r.id = #{id}
+    </select>
+
+    <select id="selectUser" resultType="com.bossai.im.mapper.row.UserRow">
+        SELECT id, nickname, avatar, gender, birth_year, real_name_cipher, phone_cipher, status, ban_until, last_active_at, last_login_at
+        FROM boss_user.u_user WHERE id = #{userId} AND deleted = 0
+    </select>
+
+    <select id="selectSensitiveWords" resultType="com.bossai.im.mapper.row.SensitiveWordRow">
+        SELECT word, word_type, action FROM boss_ops.sys_sensitive_word WHERE status = 0 ORDER BY length(word) DESC
+    </select>
+
+    <select id="selectConfig" resultType="java.lang.String">
+        SELECT config_value FROM boss_ops.sys_config WHERE config_key = #{key}
+    </select>
+
+    <select id="selectRegionName" resultType="java.lang.String">
+        SELECT name FROM boss_ops.sys_region WHERE code = #{code}
+    </select>
+
+    <select id="selectActivePunishment" resultType="java.util.Map">
+        SELECT id, punish_type, reason, end_at FROM boss_ops.sys_punishment
+        WHERE user_id = #{userId} AND status = 1 AND punish_type IN (2, 3)
+          AND (start_at IS NULL OR start_at &lt;= now())
+          AND (end_at IS NULL OR end_at &gt; now())
+        ORDER BY id DESC LIMIT 1
+    </select>
+
+</mapper>

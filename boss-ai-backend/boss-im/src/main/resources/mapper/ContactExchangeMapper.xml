@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.im.mapper.ContactExchangeMapper">
+
+    <select id="selectLatestByConv" resultType="com.bossai.im.entity.ContactExchangeEntity">
+        SELECT * FROM boss_im.im_contact_exchange WHERE conv_id = #{convId} ORDER BY id DESC LIMIT 1
+    </select>
+
+    <select id="selectLatestAgreed" resultType="com.bossai.im.entity.ContactExchangeEntity">
+        SELECT * FROM boss_im.im_contact_exchange WHERE conv_id = #{convId} AND status = 2 ORDER BY responded_at DESC NULLS LAST, id DESC LIMIT 1
+    </select>
+
+    <select id="selectPending" resultType="com.bossai.im.entity.ContactExchangeEntity">
+        SELECT * FROM boss_im.im_contact_exchange WHERE conv_id = #{convId} AND status = 1 ORDER BY id DESC LIMIT 1
+    </select>
+
+    <select id="countTodayByRequester" resultType="int">
+        SELECT COUNT(1) FROM boss_im.im_contact_exchange WHERE requester_id = #{requesterId}
+        AND created_at &gt;= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')
+    </select>
+
+    <update id="updateStatus">
+        UPDATE boss_im.im_contact_exchange SET status = #{status} WHERE id = #{id}
+    </update>
+
+</mapper>

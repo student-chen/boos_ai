@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.internal">
+    <select id="createReport_1" resultType="java.util.Map"><![CDATA[SELECT id, report_no, status, created_at FROM boss_ops.sys_report WHERE id = #{p0}]]></select>
+    <select id="createReport_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_report (report_no, reporter_id, reporter_role, target_type, target_id, target_owner_id, reason_code, description, evidence, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6},#{p7},#{p8}::jsonb,0) RETURNING id]]></select>
+    <select id="sensitiveWords_1" resultType="java.util.Map"><![CDATA[SELECT word, word_type, action FROM boss_ops.sys_sensitive_word WHERE status = 0]]></select>
+    <select id="sensitiveWords_2" resultType="java.util.Map"><![CDATA[SELECT word, word_type, action FROM boss_ops.sys_sensitive_word WHERE status = 0 AND action = #{p0}]]></select>
+    <select id="config_1" resultType="java.util.Map"><![CDATA[SELECT config_key, config_value FROM boss_ops.sys_config WHERE config_key = #{p0}]]></select>
+    <select id="dict_1" resultType="java.util.Map"><![CDATA[SELECT dict_value AS value, dict_label AS label, extra, sort FROM boss_ops.sys_dict_item WHERE dict_type = #{p0} AND status = 0 ORDER BY sort, id]]></select>
+</mapper>

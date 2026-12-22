@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.application.mapper.LookupMapper">
+
+    <select id="selectJob" resultType="com.bossai.application.mapper.row.JobRow">
+        SELECT id, company_id, recruiter_id, title, category_id, salary_min, salary_max, salary_months, city_code, district_code, business_area, address,
+        experience_code, degree_code, job_type, status, expire_at, online_at, refresh_at FROM boss_job.job WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <update id="incrementJobApplyCount">
+        UPDATE boss_job.job SET apply_count = apply_count + 1 WHERE id = #{id}
+    </update>
+
+    <select id="selectCompany" resultType="com.bossai.application.mapper.row.CompanyRow">
+        SELECT id, name, short_name, logo, industry_code, scale_code, stage_code, city_code, address, verify_status FROM boss_user.u_company WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectRecruiterByUserId" resultType="com.bossai.application.mapper.row.RecruiterRow">
+        SELECT r.id, r.user_id, r.company_id, r.real_name, r.position_title, u.nickname, u.avatar FROM boss_user.u_recruiter r
+        LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE r.user_id = #{userId} LIMIT 1
+    </select>
+
+    <select id="selectRecruiterById" resultType="com.bossai.application.mapper.row.RecruiterRow">
+        SELECT r.id, r.user_id, r.company_id, r.real_name, r.position_title, u.nickname, u.avatar FROM boss_user.u_recruiter r
+        LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE r.id = #{id}
+    </select>
+
+    <select id="selectUser" resultType="com.bossai.application.mapper.row.UserRow">
+        SELECT id, nickname, avatar, gender, birth_year, real_name_cipher, phone_cipher FROM boss_user.u_user WHERE id = #{userId} AND deleted = 0
+    </select>
+
+    <select id="selectProfile" resultType="com.bossai.application.mapper.row.ProfileRow">
+        SELECT user_id, current_city_code, work_years_code, highest_degree_code, job_status, self_intro, advantage FROM boss_user.u_user_profile WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectResumeByUserId" resultType="com.bossai.application.mapper.row.ResumeRow">
+        SELECT id, user_id, title, completeness, is_open, updated_at FROM boss_resume.resume WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectResumeById" resultType="com.bossai.application.mapper.row.ResumeRow">
+        SELECT id, user_id, title, completeness, is_open, updated_at FROM boss_resume.resume WHERE id = #{id}
+    </select>
+
+    <select id="selectIntentions" resultType="java.util.Map">
+        SELECT city_code, category_id, salary_min, salary_max, job_type, is_default FROM boss_resume.resume_intention WHERE resume_id = #{resumeId} ORDER BY is_default DESC, id ASC
+    </select>
+
+    <select id="selectWorks" resultType="java.util.Map">
+        SELECT id, company_name AS "companyName", position_title AS "positionTitle", department, start_ym AS "startYm", end_ym AS "endYm", is_current AS "isCurrent", description
+        FROM boss_resume.resume_work WHERE resume_id = #{resumeId} ORDER BY is_current DESC, start_ym DESC, id DESC
+    </select>
+
+    <select id="selectProjects" resultType="java.util.Map">
+        SELECT id, project_name AS "projectName", role_name AS "roleName", start_ym AS "startYm", end_ym AS "endYm", description
+        FROM boss_resume.resume_project WHERE resume_id = #{resumeId} ORDER BY start_ym DESC, id DESC
+    </select>
+
+    <select id="selectEducations" resultType="java.util.Map">
+        SELECT id, school, major, degree_code AS "degreeCode", start_ym AS "startYm", end_ym AS "endYm", description
+        FROM boss_resume.resume_education WHERE resume_id = #{resumeId} ORDER BY start_ym DESC, id DESC
+    </select>
+
+    <select id="selectSkills" resultType="java.util.Map">
+        SELECT id, skill_name AS "skillName", level FROM boss_resume.resume_skill WHERE resume_id = #{resumeId} ORDER BY level DESC, id ASC
+    </select>
+
+    <select id="selectAttachments" resultType="java.util.Map">
+        SELECT id, file_name AS "fileName", file_type AS "fileType", file_size AS "fileSize", parse_status AS "parseStatus", is_default AS "isDefault"
+        FROM boss_resume.resume_attachment WHERE resume_id = #{resumeId} AND deleted = 0 ORDER BY is_default DESC, id DESC
+    </select>
+
+    <select id="selectSkillNames" resultType="java.lang.String">
+        SELECT skill_name FROM boss_resume.resume_skill WHERE resume_id = #{resumeId}
+    </select>
+
+    <select id="selectLastChatAt" resultType="java.time.OffsetDateTime">
+        SELECT COALESCE(MAX(last_msg_at), NULL) FROM boss_im.im_conversation WHERE user_id = #{userId} AND recruiter_id = #{recruiterId}
+    </select>
+
+    <select id="countTodayApplied" resultType="int">
+        SELECT COUNT(1) FROM boss_application.app_application WHERE user_id = #{userId}
+        AND applied_at &gt;= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')
+    </select>
+
+    <select id="selectDictItems" resultType="com.bossai.application.mapper.row.DictRow">
+        SELECT dict_type, dict_value, dict_label FROM boss_ops.sys_dict_item WHERE status = 0 AND dict_type IN ('experience', 'degree', 'job_status')
+    </select>
+
+    <select id="selectCategories" resultType="com.bossai.application.mapper.row.CategoryRow">
+        SELECT id, parent_id, name FROM boss_job.job_category WHERE status = 0
+    </select>
+
+    <select id="selectRegionNames" resultType="java.util.Map">
+        SELECT code, name FROM boss_ops.sys_region WHERE code IN
+        <foreach collection="codes" item="c" open="(" separator="," close=")">#{c}</foreach>
+    </select>
+
+    <select id="selectNickname" resultType="java.lang.String">
+        SELECT nickname FROM boss_user.u_user WHERE id = #{userId}
+    </select>
+
+</mapper>

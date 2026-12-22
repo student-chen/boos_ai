@@ -1,0 +1,128 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: boss-gateway
+  main:
+    web-application-type: reactive
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: ${NACOS_ENABLED:false}
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+        register-enabled: ${NACOS_ENABLED:false}
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:boss-dev}
+    gateway:
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 10s
+      routes:
+        - id: boss-auth
+          uri: ${AUTH_URI:http://127.0.0.1:8081}
+          predicates:
+            - Path=/api/auth/**
+        - id: boss-user
+          uri: ${USER_URI:http://127.0.0.1:8082}
+          predicates:
+            - Path=/api/user/**
+        - id: boss-job
+          uri: ${JOB_URI:http://127.0.0.1:8083}
+          predicates:
+            - Path=/api/job/**
+        - id: boss-search
+          uri: ${SEARCH_URI:http://127.0.0.1:8084}
+          predicates:
+            - Path=/api/search/**
+        - id: boss-resume
+          uri: ${RESUME_URI:http://127.0.0.1:8085}
+          predicates:
+            - Path=/api/resume/**
+        - id: boss-application
+          uri: ${APPLICATION_URI:http://127.0.0.1:8086}
+          predicates:
+            - Path=/api/application/**
+        - id: boss-im
+          uri: ${IM_URI:http://127.0.0.1:8087}
+          predicates:
+            - Path=/api/im/**
+        - id: boss-notification
+          uri: ${NOTIFICATION_URI:http://127.0.0.1:8088}
+          predicates:
+            - Path=/api/notification/**
+        - id: boss-payment
+          uri: ${PAYMENT_URI:http://127.0.0.1:8089}
+          predicates:
+            - Path=/api/payment/**
+        - id: boss-admin
+          uri: ${ADMIN_URI:http://127.0.0.1:8090}
+          predicates:
+            - Path=/api/admin/**
+        - id: boss-file
+          uri: ${FILE_URI:http://127.0.0.1:8091}
+          predicates:
+            - Path=/api/file/**
+        # 后续服务按同模式追加（生产通过环境变量把 URI 设为 lb://boss-xxx 并开启 Nacos）：
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177,http://localhost:5178,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175,http://127.0.0.1:5176,http://127.0.0.1:5177,http://127.0.0.1:5178}
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            exposedHeaders: X-Trace-Id
+            allowCredentials: true
+            maxAge: 3600
+
+boss:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:bossai-dev-jwt-secret-please-change-32bytes-min}
+  gateway:
+    whitelist:
+      paths:
+        - /api/auth/v1/captcha
+        - /api/auth/v1/sms/send
+        - /api/auth/v1/register
+        - /api/auth/v1/login/**
+        - /api/auth/v1/refresh
+        - /api/auth/v1/password/reset
+        - /api/auth/v1/admin/login
+        - /api/auth/v1/wechat/**
+        - /api/admin/v1/public/**
+        - /api/admin/v1/auth/login
+        - /api/admin/v1/auth/captcha
+        - /api/user/v1/users/*/card
+        - /api/job/v1/categories/**
+        - /api/job/v1/jobs
+        - /api/job/v1/jobs/*
+        - /api/job/v1/companies/*/jobs
+        - /api/job/v1/companies
+        - /api/job/v1/companies/*
+        - /api/search/v1/jobs
+        - /api/search/v1/jobs/*/similar
+        - /api/search/v1/suggest
+        - /api/search/v1/hot-words
+        - /api/search/v1/recommend/jobs
+        - /api/search/v1/behaviors
+        - /api/payment/v1/packages
+        - /api/payment/v1/packages/*
+        - /api/payment/v1/mock/**
+        - /api/payment/v1/callback/**
+        - /api/file/v1/public/**
+        - /api/file/v1/signed/*
+        - /api/file/v1/oss/**
+        - /api/file/v1/presign/put
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.bossai: INFO

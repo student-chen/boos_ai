@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.resume.mapper.ResumeMapper">
+
+    <select id="selectByUserId" resultType="com.bossai.resume.entity.ResumeEntity">
+        SELECT * FROM boss_resume.resume WHERE user_id = #{userId} LIMIT 1
+    </select>
+
+    <update id="updateCompleteness">
+        UPDATE boss_resume.resume SET completeness = #{completeness} WHERE id = #{id}
+    </update>
+
+    <update id="touchRefreshed">
+        UPDATE boss_resume.resume SET refreshed_at = now() WHERE id = #{id}
+    </update>
+
+    <update id="extendTop">
+        UPDATE boss_resume.resume SET top_until = GREATEST(COALESCE(top_until, now()), now()) + CAST(#{days} AS int) * interval '1 day' WHERE id = #{id}
+    </update>
+
+    <select id="countTopByTypeSince" resultType="int">
+        SELECT COUNT(1) FROM boss_resume.resume_top_log
+        WHERE user_id = #{userId} AND top_type = #{topType} AND created_at &gt;= #{since}
+    </select>
+
+    <insert id="insertTopLog">
+        INSERT INTO boss_resume.resume_top_log(resume_id, user_id, top_type, top_until)
+        VALUES (#{resumeId}, #{userId}, #{topType}, #{topUntil})
+    </insert>
+
+</mapper>

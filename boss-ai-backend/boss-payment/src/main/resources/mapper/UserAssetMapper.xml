@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.payment.mapper.UserAssetMapper">
+
+    <insert id="upsertIncrease">
+        INSERT INTO boss_payment.pay_user_asset(user_id, user_role, asset_type, balance, updated_at) VALUES (#{userId}, #{userRole}, #{assetType}, #{amount}, NOW()) ON CONFLICT (user_id, user_role, asset_type) DO UPDATE SET balance = pay_user_asset.balance + EXCLUDED.balance, updated_at = NOW()
+    </insert>
+
+    <update id="deduct">
+        UPDATE boss_payment.pay_user_asset SET balance = balance - #{amount}, updated_at = NOW() WHERE user_id = #{userId} AND user_role = #{userRole} AND asset_type = #{assetType} AND balance &gt;= #{amount}
+    </update>
+
+    <select id="selectBalance" resultType="java.lang.Integer">
+        SELECT balance FROM boss_payment.pay_user_asset WHERE user_id = #{userId} AND user_role = #{userRole} AND asset_type = #{assetType}
+    </select>
+
+    <select id="selectByUser" resultType="com.bossai.payment.entity.PayUserAssetEntity">
+        SELECT * FROM boss_payment.pay_user_asset WHERE user_id = #{userId} AND user_role = #{userRole} ORDER BY asset_type
+    </select>
+
+</mapper>

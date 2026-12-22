@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.payment.mapper.RefundMapper">
+
+    <select id="selectByOrderId" resultType="com.bossai.payment.entity.PayRefundEntity">
+        SELECT * FROM boss_payment.pay_refund WHERE order_id = #{orderId} ORDER BY id
+    </select>
+
+    <select id="selectByOrderNo" resultType="com.bossai.payment.entity.PayRefundEntity">
+        SELECT * FROM boss_payment.pay_refund WHERE order_no = #{orderNo} ORDER BY id DESC
+    </select>
+
+    <select id="sumOccupied" resultType="int">
+        SELECT COALESCE(SUM(amount), 0) FROM boss_payment.pay_refund WHERE order_id = #{orderId} AND status IN (0, 1)
+    </select>
+
+    <select id="sumApproved" resultType="int">
+        SELECT COALESCE(SUM(amount), 0) FROM boss_payment.pay_refund WHERE order_id = #{orderId} AND status = 1
+    </select>
+
+    <update id="casApprove">
+        UPDATE boss_payment.pay_refund SET status = 1, refunded_at = NOW(), updated_at = NOW(), remark = COALESCE(#{remark}, remark), third_refund_no = COALESCE(#{thirdRefundNo}, third_refund_no), operator_id = COALESCE(#{operatorId}, operator_id) WHERE id = #{id} AND status = 0
+    </update>
+
+    <update id="casReject">
+        UPDATE boss_payment.pay_refund SET status = 2, updated_at = NOW(), remark = COALESCE(#{remark}, remark), operator_id = COALESCE(#{operatorId}, operator_id) WHERE id = #{id} AND status = 0
+    </update>
+
+</mapper>

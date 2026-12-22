@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.resume.mapper.TalentMapper">
+
+    <select id="search" resultType="com.bossai.resume.mapper.row.CandidateRow">
+        SELECT r.id AS resume_id, r.user_id, r.title AS resume_title, r.is_open, r.top_until, r.refreshed_at, r.updated_at AS resume_updated_at, u.nickname, u.gender, u.birth_year, u.avatar, u.last_active_at, u.real_name_cipher, COALESCE(p.work_years_code, '0') AS work_years_code, COALESCE(p.highest_degree_code, '0') AS highest_degree_code, p.current_city_code, COALESCE(p.job_status, 0) AS job_status, p.self_intro, p.advantage
+        FROM boss_resume.resume r JOIN boss_user.u_user u ON u.id = r.user_id AND u.deleted = 0 AND u.status = 0 LEFT JOIN boss_user.u_user_profile p ON p.user_id = r.user_id LEFT JOIN boss_user.u_user_setting s ON s.user_id = r.user_id
+        WHERE r.is_open = 1 AND r.user_id != #{selfUserId}
+        AND NOT (COALESCE(s.blocked_company_ids, '[]'::jsonb) @> CAST(#{blockedJson} AS jsonb))
+        <if test="keyword != null and keyword != ''">
+            AND (r.title ILIKE ('%' || CAST(#{keyword} AS text) || '%')
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_skill sk WHERE sk.resume_id = r.id AND sk.skill_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_work wk WHERE wk.resume_id = r.id AND (wk.position_title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR wk.company_name ILIKE ('%' || CAST(#{keyword} AS text) || '%')))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_education ed WHERE ed.resume_id = r.id AND (ed.school ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR ed.major ILIKE ('%' || CAST(#{keyword} AS text) || '%')))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_project pj WHERE pj.resume_id = r.id AND pj.project_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_attachment at WHERE at.resume_id = r.id AND at.deleted = 0 AND at.parsed_text ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+            OR COALESCE(p.self_intro, '') ILIKE ('%' || CAST(#{keyword} AS text) || '%')
+            OR COALESCE(p.advantage, '') ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+        </if>
+        <if test="cityCode != null and cityCode != ''"> AND (p.current_city_code = #{cityCode} OR EXISTS (SELECT 1 FROM boss_resume.resume_intention ri WHERE ri.resume_id = r.id AND ri.city_code = #{cityCode})) </if>
+        <if test="experienceCodes != null and experienceCodes.size() > 0"> AND COALESCE(p.work_years_code, '0') IN <foreach collection="experienceCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="degreeCodes != null and degreeCodes.size() > 0"> AND COALESCE(p.highest_degree_code, '0') IN <foreach collection="degreeCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="salaryMin != null"> AND EXISTS (SELECT 1 FROM boss_resume.resume_intention ri WHERE ri.resume_id = r.id AND (ri.salary_max = 0 OR ri.salary_max &gt;= #{salaryMin})) </if>
+        <if test="salaryMax != null"> AND EXISTS (SELECT 1 FROM boss_resume.resume_intention ri WHERE ri.resume_id = r.id AND (ri.salary_min = 0 OR ri.salary_min &lt;= #{salaryMax})) </if>
+        <if test="jobStatus != null"> AND COALESCE(p.job_status, 0) = #{jobStatus} </if>
+        <if test="activeDays != null"> AND COALESCE(u.last_active_at, r.refreshed_at, r.updated_at) &gt;= now() - CAST(#{activeDays} AS int) * interval '1 day' </if>
+        <if test="gender != null"> AND u.gender = #{gender} </if>
+        <if test="hasAttachment != null and hasAttachment"> AND EXISTS (SELECT 1 FROM boss_resume.resume_attachment at2 WHERE at2.resume_id = r.id AND at2.deleted = 0) </if>
+        <if test="hasWork != null and hasWork"> AND EXISTS (SELECT 1 FROM boss_resume.resume_work wk2 WHERE wk2.resume_id = r.id) </if>
+        <if test="schoolKeyword != null and schoolKeyword != ''"> AND EXISTS (SELECT 1 FROM boss_resume.resume_education ed2 WHERE ed2.resume_id = r.id AND ed2.school ILIKE ('%' || CAST(#{schoolKeyword} AS text) || '%')) </if>
+        <if test="companyKeyword != null and companyKeyword != ''"> AND EXISTS (SELECT 1 FROM boss_resume.resume_work wk3 WHERE wk3.resume_id = r.id AND wk3.company_name ILIKE ('%' || CAST(#{companyKeyword} AS text) || '%')) </if>
+        <if test="majorKeyword != null and majorKeyword != ''"> AND EXISTS (SELECT 1 FROM boss_resume.resume_education ed3 WHERE ed3.resume_id = r.id AND ed3.major ILIKE ('%' || CAST(#{majorKeyword} AS text) || '%')) </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND EXISTS (SELECT 1 FROM boss_resume.resume_intention ri2 WHERE ri2.resume_id = r.id AND ri2.category_id IN <foreach collection="categoryIds" item="c" open="(" separator="," close=")">#{c}</foreach>) </if>
+        ORDER BY (CASE WHEN r.top_until IS NOT NULL AND r.top_until &gt; now() THEN 0 ELSE 1 END), COALESCE(u.last_active_at, r.refreshed_at, r.updated_at) DESC, r.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM boss_resume.resume r JOIN boss_user.u_user u ON u.id = r.user_id AND u.deleted = 0 AND u.status = 0 LEFT JOIN boss_user.u_user_profile p ON p.user_id = r.user_id LEFT JOIN boss_user.u_user_setting s ON s.user_id = r.user_id
+        WHERE r.is_open = 1 AND r.user_id != #{selfUserId}
+        AND NOT (COALESCE(s.blocked_company_ids, '[]'::jsonb) @> CAST(#{blockedJson} AS jsonb))
+        <if test="keyword != null and keyword != ''">
+            AND (r.title ILIKE ('%' || CAST(#{keyword} AS text) || '%')
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_skill sk WHERE sk.resume_id = r.id AND sk.skill_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_work wk WHERE wk.resume_id = r.id AND (wk.position_title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR wk.company_name ILIKE ('%' || CAST(#{keyword} AS text) || '%')))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_education ed WHERE ed.resume_id = r.id AND (ed.school ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR ed.major ILIKE ('%' || CAST(#{keyword} AS text) || '%')))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_project pj WHERE pj.resume_id = r.id AND pj.project_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+            OR EXISTS (SELECT 1 FROM boss_resume.resume_attachment at WHERE at.resume_id = r.id AND at.deleted = 0 AND at.parsed_text ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+            OR COALESCE(p.self_intro, '') ILIKE ('%' || CAST(#{keyword} AS text) || '%')
+            OR COALESCE(p.advantage, '') ILIKE ('%' || CAST(#{keyword} AS text) || '%'))
+        </if>
+        <if test="cityCode != null and cityCode != ''"> AND (p.current_city_code = #{cityCode} OR EXISTS (SELECT 1 FROM boss_resume.resume_intention ri WHERE ri.resume_id = r.id AND ri.city_code = #{cityCode})) </if>
+        <if test="experienceCodes != null and experienceCodes.size() > 0"> AND COALESCE(p.work_years_code, '0') IN <foreach collection="experienceCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="degreeCodes != null and degreeCodes.size() > 0"> AND COALESCE(p.highest_degree_code, '0') IN <foreach collection="degreeCodes" item="c" open="(" separator="," close=")">#{c}</foreach> </if>
+        <if test="salaryMin != null"> AND EXISTS (SELECT 1 FROM boss_resume.resume_intention ri WHERE ri.resume_id = r.id AND (ri.salary_max = 0 OR ri.salary_max &gt;= #{salaryMin})) </if>
+        <if test="salaryMax != null"> AND EXISTS (SELECT 1 FROM boss_resume.resume_intention ri WHERE ri.resume_id = r.id AND (ri.salary_min = 0 OR ri.salary_min &lt;= #{salaryMax})) </if>
+        <if test="jobStatus != null"> AND COALESCE(p.job_status, 0) = #{jobStatus} </if>
+        <if test="activeDays != null"> AND COALESCE(u.last_active_at, r.refreshed_at, r.updated_at) &gt;= now() - CAST(#{activeDays} AS int) * interval '1 day' </if>
+        <if test="gender != null"> AND u.gender = #{gender} </if>
+        <if test="hasAttachment != null and hasAttachment"> AND EXISTS (SELECT 1 FROM boss_resume.resume_attachment at2 WHERE at2.resume_id = r.id AND at2.deleted = 0) </if>
+        <if test="hasWork != null and hasWork"> AND EXISTS (SELECT 1 FROM boss_resume.resume_work wk2 WHERE wk2.resume_id = r.id) </if>
+        <if test="schoolKeyword != null and schoolKeyword != ''"> AND EXISTS (SELECT 1 FROM boss_resume.resume_education ed2 WHERE ed2.resume_id = r.id AND ed2.school ILIKE ('%' || CAST(#{schoolKeyword} AS text) || '%')) </if>
+        <if test="companyKeyword != null and companyKeyword != ''"> AND EXISTS (SELECT 1 FROM boss_resume.resume_work wk3 WHERE wk3.resume_id = r.id AND wk3.company_name ILIKE ('%' || CAST(#{companyKeyword} AS text) || '%')) </if>
+        <if test="majorKeyword != null and majorKeyword != ''"> AND EXISTS (SELECT 1 FROM boss_resume.resume_education ed3 WHERE ed3.resume_id = r.id AND ed3.major ILIKE ('%' || CAST(#{majorKeyword} AS text) || '%')) </if>
+        <if test="categoryIds != null and categoryIds.size() > 0"> AND EXISTS (SELECT 1 FROM boss_resume.resume_intention ri2 WHERE ri2.resume_id = r.id AND ri2.category_id IN <foreach collection="categoryIds" item="c" open="(" separator="," close=")">#{c}</foreach>) </if>
+    </select>
+
+    <select id="selectPool" resultType="com.bossai.resume.mapper.row.CandidateRow">
+        SELECT r.id AS resume_id, r.user_id, r.title AS resume_title, r.is_open, r.top_until, r.refreshed_at, r.updated_at AS resume_updated_at, u.nickname, u.gender, u.birth_year, u.avatar, u.last_active_at, u.real_name_cipher, COALESCE(p.work_years_code, '0') AS work_years_code, COALESCE(p.highest_degree_code, '0') AS highest_degree_code, p.current_city_code, COALESCE(p.job_status, 0) AS job_status, p.self_intro, p.advantage
+        FROM boss_resume.resume r JOIN boss_user.u_user u ON u.id = r.user_id AND u.deleted = 0 AND u.status = 0 LEFT JOIN boss_user.u_user_profile p ON p.user_id = r.user_id LEFT JOIN boss_user.u_user_setting s ON s.user_id = r.user_id
+        WHERE r.is_open = 1 AND r.user_id != #{selfUserId}
+        AND NOT (COALESCE(s.blocked_company_ids, '[]'::jsonb) @> CAST(#{blockedJson} AS jsonb))
+        ORDER BY (CASE WHEN r.top_until IS NOT NULL AND r.top_until &gt; now() THEN 0 ELSE 1 END), COALESCE(u.last_active_at, r.refreshed_at, r.updated_at) DESC, r.id DESC LIMIT #{limit}
+    </select>
+
+</mapper>

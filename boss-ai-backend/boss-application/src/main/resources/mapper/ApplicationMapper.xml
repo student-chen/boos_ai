@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.application.mapper.ApplicationMapper">
+
+    <select id="selectByJobAndUser" resultType="com.bossai.application.entity.ApplicationEntity">
+        SELECT * FROM boss_application.app_application WHERE job_id = #{jobId} AND user_id = #{userId}
+    </select>
+
+    <select id="selectRecruiterList" resultType="com.bossai.application.mapper.row.ApplicationRow">
+        SELECT a.id, a.application_no, a.job_id, j.title AS job_title, j.city_code AS job_city_code, a.company_id, a.recruiter_id, a.user_id, a.resume_id,
+        a.source, a.status, a.greeting, a.applied_at, a.viewed_at, a.status_updated_at, a.updated_at,
+        u.nickname, u.avatar, u.gender, u.birth_year, p.work_years_code, p.highest_degree_code, p.current_city_code, p.self_intro,
+        (SELECT MAX(c.last_msg_at) FROM boss_im.im_conversation c WHERE c.user_id = a.user_id AND c.recruiter_id = a.recruiter_id) AS last_chat_at
+        FROM boss_application.app_application a
+        LEFT JOIN boss_job.job j ON j.id = a.job_id
+        LEFT JOIN boss_user.u_user u ON u.id = a.user_id
+        LEFT JOIN boss_user.u_user_profile p ON p.user_id = a.user_id
+        WHERE a.company_id = #{companyId}
+        <if test="status != null"> AND a.status = #{status} </if>
+        <if test="jobId != null"> AND a.job_id = #{jobId} </if>
+        <if test="source != null"> AND a.source = #{source} </if>
+        <if test="keyword != null and keyword != &quot;&quot;"> AND (u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR j.title ILIKE ('%' || CAST(#{keyword} AS text) || '%')) </if>
+        <if test="startDate != null and startDate != &quot;&quot;"> AND a.applied_at &gt;= CAST(#{startDate} AS timestamptz) </if>
+        <if test="endDate != null and endDate != &quot;&quot;"> AND a.applied_at &lt; CAST(#{endDate} AS timestamptz) + interval '1 day' </if>
+        ORDER BY a.applied_at DESC, a.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countRecruiterList" resultType="long">
+        SELECT COUNT(1)
+        FROM boss_application.app_application a
+        LEFT JOIN boss_job.job j ON j.id = a.job_id
+        LEFT JOIN boss_user.u_user u ON u.id = a.user_id
+        LEFT JOIN boss_user.u_user_profile p ON p.user_id = a.user_id
+        WHERE a.company_id = #{companyId}
+        <if test="status != null"> AND a.status = #{status} </if>
+        <if test="jobId != null"> AND a.job_id = #{jobId} </if>
+        <if test="source != null"> AND a.source = #{source} </if>
+        <if test="keyword != null and keyword != &quot;&quot;"> AND (u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR j.title ILIKE ('%' || CAST(#{keyword} AS text) || '%')) </if>
+        <if test="startDate != null and startDate != &quot;&quot;"> AND a.applied_at &gt;= CAST(#{startDate} AS timestamptz) </if>
+        <if test="endDate != null and endDate != &quot;&quot;"> AND a.applied_at &lt; CAST(#{endDate} AS timestamptz) + interval '1 day' </if>
+    </select>
+
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT status, COUNT(1) AS cnt FROM boss_application.app_application WHERE company_id = #{companyId} GROUP BY status
+    </select>
+
+    <select id="countTodayNew" resultType="int">
+        SELECT COUNT(1) FROM boss_application.app_application WHERE company_id = #{companyId}
+        AND applied_at &gt;= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')
+    </select>
+
+    <select id="countApplyTrend" resultType="java.util.Map">
+        SELECT to_char(applied_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS d, COUNT(1) AS cnt
+        FROM boss_application.app_application
+        WHERE company_id = #{companyId}
+        AND applied_at &gt;= (CAST(#{startDate} AS date) AT TIME ZONE 'Asia/Shanghai')
+        GROUP BY 1 ORDER BY 1
+    </select>
+
+    <select id="countInterviewTrend" resultType="java.util.Map">
+        SELECT to_char(created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS d, COUNT(1) AS cnt
+        FROM boss_application.app_interview
+        WHERE company_id = #{companyId}
+        AND created_at &gt;= (CAST(#{startDate} AS date) AT TIME ZONE 'Asia/Shanghai')
+        GROUP BY 1 ORDER BY 1
+    </select>
+
+    <select id="rankingByRecruiter" resultType="java.util.Map">
+        SELECT a.recruiter_id AS recruiter_id, COALESCE(r.real_name, '') AS name,
+               COUNT(1) AS apply_count,
+               COUNT(1) FILTER (WHERE a.status = 4) AS hire_count,
+               COUNT(1) FILTER (WHERE a.status = 5) AS reject_count
+        FROM boss_application.app_application a
+        LEFT JOIN boss_user.u_recruiter r ON r.id = a.recruiter_id
+        WHERE a.company_id = #{companyId}
+        GROUP BY a.recruiter_id, r.real_name
+        ORDER BY apply_count DESC, a.recruiter_id ASC
+        LIMIT 20
+    </select>
+
+</mapper>

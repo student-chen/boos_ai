@@ -1,0 +1,89 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: boss-notification
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/${PG_DB:postgres}?stringtype=unspecified
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:1qaz2wsx@}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      pool-name: BossNotificationHikari
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DB:0}
+    timeout: 3000ms
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: ${NACOS_ENABLED:false}
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+        register-enabled: ${NACOS_ENABLED:false}
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:boss-dev}
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+boss:
+  cache:
+    type: ${CACHE_TYPE:memory}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:bossai-dev-jwt-secret-please-change-32bytes-min}
+    crypto:
+      aes-secret: ${AES_SECRET:bossai-dev-aes-secret-please-change}
+      hmac-secret: ${HMAC_SECRET:bossai-dev-hmac-secret-please-change}
+  notification:
+    sms-mock: ${NTC_SMS_MOCK:true}
+    push-mock: ${NTC_PUSH_MOCK:true}
+    sms:
+      provider: ${NTC_SMS_PROVIDER:mock}
+      fallback-provider: ${NTC_SMS_FALLBACK_PROVIDER:}
+      enabled: ${NTC_SMS_ENABLED:true}
+      http:
+        url: ${SMS_HTTP_URL:}
+        api-key: ${SMS_HTTP_API_KEY:}
+        sign-secret: ${SMS_HTTP_SIGN_SECRET:}
+        template-id: ${SMS_HTTP_TEMPLATE_ID:}
+    push:
+      provider: ${NTC_PUSH_PROVIDER:}
+      fallback-provider: ${NTC_PUSH_FALLBACK_PROVIDER:}
+      enabled: ${NTC_PUSH_ENABLED:true}
+    unipush:
+      base-url: ${UNIPUSH_BASE_URL:https://restapi.getui.com}
+      app-id: ${UNIPUSH_APP_ID:}
+      app-key: ${UNIPUSH_APP_KEY:}
+      master-secret: ${UNIPUSH_MASTER_SECRET:}
+    template-cache-seconds: ${NTC_TPL_CACHE_SECONDS:300}
+    chat-merge-seconds: ${NTC_CHAT_MERGE_SECONDS:300}
+    broadcast-max-audience: ${NTC_BROADCAST_MAX:5000}
+    retention-notification-days: ${NTC_RETENTION_NOTIFICATION_DAYS:180}
+    retention-send-record-days: ${NTC_RETENTION_SEND_RECORD_DAYS:90}
+    cleanup-cron: ${NTC_CLEANUP_CRON:0 30 3 * * ?}
+
+management:
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.file.mapper.FileInfoMapper">
+
+    <select id="insertFile" resultType="java.lang.Long">
+        INSERT INTO boss_file.file_info
+            (file_key, file_name, file_ext, mime_type, size_bytes, biz_type, bucket, owner_id, url,
+             status, deleted, created_at, updated_at)
+        VALUES
+            (#{fileKey}, #{fileName}, #{fileExt}, #{mimeType}, #{sizeBytes}, #{bizType}, #{bucket}, #{ownerId}, #{url},
+             0, 0, now(), now())
+        RETURNING id
+    </select>
+
+    <select id="selectById" resultType="java.util.LinkedHashMap">
+        SELECT id, file_key, file_name, file_ext, mime_type, size_bytes, biz_type, bucket, owner_id, url,
+               status, deleted, created_at
+        FROM boss_file.file_info
+        WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectByKey" resultType="java.util.LinkedHashMap">
+        SELECT id, file_key, file_name, file_ext, mime_type, size_bytes, biz_type, bucket, owner_id, url,
+               status, deleted, created_at
+        FROM boss_file.file_info
+        WHERE file_key = #{fileKey} AND deleted = 0
+    </select>
+
+    <update id="markDeleted">
+        UPDATE boss_file.file_info
+        SET status = 1, deleted = 1, updated_at = now()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+</mapper>

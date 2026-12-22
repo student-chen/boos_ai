@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.resume.mapper.UserInfoMapper">
+
+    <select id="selectUser" resultType="com.bossai.resume.mapper.row.UserRow">
+        SELECT id, nickname, avatar, gender, birth_year, real_name_cipher, phone_cipher, last_active_at, status FROM boss_user.u_user WHERE id = #{userId} AND deleted = 0
+    </select>
+
+    <select id="selectProfile" resultType="com.bossai.resume.mapper.row.ProfileRow">
+        SELECT user_id, current_city_code, work_years_code, highest_degree_code, job_status, self_intro, advantage FROM boss_user.u_user_profile WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectSetting" resultType="java.util.Map">
+        SELECT blocked_company_ids::text AS blocked_company_ids, resume_visibility FROM boss_user.u_user_setting WHERE user_id = #{userId}
+    </select>
+
+    <insert id="upsertVisibility">
+        INSERT INTO boss_user.u_user_setting(user_id, resume_visibility) VALUES (#{userId}, #{isOpen}) ON CONFLICT (user_id) DO UPDATE SET resume_visibility = EXCLUDED.resume_visibility, updated_at = now()
+    </insert>
+
+    <select id="selectRecruiter" resultType="com.bossai.resume.mapper.row.RecruiterRow">
+        SELECT id, user_id, company_id, real_name, position_title, work_email, verify_status, status FROM boss_user.u_recruiter WHERE user_id = #{userId} LIMIT 1
+    </select>
+
+    <select id="selectCompany" resultType="com.bossai.resume.mapper.row.CompanyRow">
+        SELECT id, name, short_name, verify_status, status FROM boss_user.u_company WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectCategories" resultType="com.bossai.resume.mapper.row.CategoryRow">
+        SELECT id, parent_id, name FROM boss_job.job_category WHERE status = 0
+    </select>
+
+    <select id="selectRegionNames" resultType="java.util.Map">
+        SELECT code, name FROM boss_ops.sys_region WHERE code IN <foreach collection="codes" item="c" open="(" separator="," close=")">#{c}</foreach>
+    </select>
+
+    <select id="selectDictItems" resultType="com.bossai.resume.mapper.row.DictRow">
+        SELECT dict_type, dict_value, dict_label FROM boss_ops.sys_dict_item WHERE status = 0 AND dict_type IN ('experience', 'degree', 'job_status')
+    </select>
+
+    <select id="selectBalance" resultType="java.lang.Integer">
+        SELECT balance FROM boss_payment.pay_user_asset WHERE user_id = #{userId} AND user_role = #{userRole} AND asset_type = #{assetType}
+    </select>
+
+    <update id="deductAsset">
+        UPDATE boss_payment.pay_user_asset SET balance = balance - #{cost}, updated_at = now()
+        WHERE user_id = #{userId} AND user_role = #{userRole} AND asset_type = #{assetType} AND balance &gt;= #{cost}
+    </update>
+
+    <insert id="insertAssetLog">
+        INSERT INTO boss_payment.pay_asset_log(user_id, user_role, asset_type, change_amount, balance_after, biz_type, biz_id, remark)
+        VALUES (#{userId}, #{userRole}, #{assetType}, #{changeAmount}, #{balanceAfter}, #{bizType}, #{bizId}, #{remark})
+    </insert>
+
+    <select id="countActiveMembership" resultType="int">
+        SELECT COUNT(1) FROM boss_payment.pay_membership WHERE user_id = #{userId} AND user_role = #{userRole}
+        AND status = 1 AND start_at &lt;= now() AND end_at &gt; now()
+    </select>
+
+    <select id="selectOnlineJob" resultType="com.bossai.resume.mapper.row.JobBrief">
+        SELECT id, title, category_id, city_code, experience_code, degree_code, salary_min, salary_max FROM boss_job.job
+        WHERE id = #{id} AND company_id = #{companyId} AND deleted = 0 AND status = 2 AND (expire_at IS NULL OR expire_at &gt; now())
+    </select>
+
+    <select id="selectOnlineJobs" resultType="com.bossai.resume.mapper.row.JobBrief">
+        SELECT id, title, category_id, city_code, experience_code, degree_code, salary_min, salary_max FROM boss_job.job
+        WHERE company_id = #{companyId} AND deleted = 0 AND status = 2 AND (expire_at IS NULL OR expire_at &gt; now())
+        ORDER BY refresh_at DESC NULLS LAST, id DESC
+    </select>
+
+    <select id="countConversation" resultType="int">
+        SELECT COUNT(1) FROM boss_im.im_conversation WHERE user_id = #{userId} AND recruiter_id = #{recruiterId}
+    </select>
+
+    <select id="countContactAgreed" resultType="int">
+        SELECT COUNT(1) FROM boss_im.im_contact_exchange ce JOIN boss_im.im_conversation c ON c.id = ce.conv_id
+        WHERE c.user_id = #{userId} AND c.recruiter_id = #{recruiterId} AND ce.status = 2
+    </select>
+
+    <select id="countApplication" resultType="int">
+        SELECT COUNT(1) FROM boss_application.app_application WHERE user_id = #{userId} AND company_id = #{companyId}
+    </select>
+
+</mapper>

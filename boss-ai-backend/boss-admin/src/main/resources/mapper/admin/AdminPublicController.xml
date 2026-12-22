@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.public">
+    <select id="configs_1" resultType="java.util.Map"><![CDATA[SELECT config_value FROM boss_ops.sys_config WHERE config_key = #{p0}]]></select>
+    <select id="latestVersion_1" resultType="java.util.Map"><![CDATA[SELECT id, platform, version_name, version_code, download_url, force_update, release_note, published_at FROM boss_ops.sys_app_version WHERE platform = #{p0} AND status = 0 ORDER BY version_code DESC LIMIT 1]]></select>
+    <select id="faqs_1" resultType="java.util.Map"><![CDATA[SELECT id, question, answer, category, sort FROM boss_ops.cms_faq WHERE status = 0 ORDER BY category, sort, id]]></select>
+    <select id="faqs_2" resultType="java.util.Map"><![CDATA[SELECT id, question, answer, category, sort FROM boss_ops.cms_faq WHERE status = 0 AND category = #{p0} ORDER BY sort, id]]></select>
+    <update id="article_1"><![CDATA[UPDATE boss_ops.cms_article SET view_count = COALESCE(view_count, 0) + 1 WHERE id = #{p0}]]></update>
+    <select id="article_2" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.cms_article WHERE id = #{p0} AND deleted = 0 AND status = 1]]></select>
+    <select id="hotWords_1" resultType="java.util.Map"><![CDATA[SELECT id, word, sort FROM boss_ops.cms_hot_word WHERE status = 0 ORDER BY sort, id]]></select>
+    <select id="hotRegions_1" resultType="java.util.Map"><![CDATA[SELECT code, parent_code, name, level, pinyin, hot FROM boss_ops.sys_region WHERE hot = 1 AND status = 0 ORDER BY code]]></select>
+    <select id="regions_1" resultType="java.util.Map"><![CDATA[SELECT code, parent_code, name, level, pinyin, hot FROM boss_ops.sys_region WHERE parent_code = #{p0} AND status = 0 ORDER BY code]]></select>
+    <select id="regions_2" resultType="java.util.Map"><![CDATA[SELECT code, parent_code, name, level, pinyin, hot FROM boss_ops.sys_region WHERE parent_code = '0' AND status = 0 ORDER BY code]]></select>
+    <select id="dictBatch_1" resultType="java.util.Map"><![CDATA[SELECT dict_value AS value, dict_label AS label, extra, sort FROM boss_ops.sys_dict_item WHERE dict_type = #{p0} AND status = 0 ORDER BY sort, id]]></select>
+    <select id="dict_1" resultType="java.util.Map"><![CDATA[SELECT dict_value AS value, dict_label AS label, extra, sort FROM boss_ops.sys_dict_item WHERE dict_type = #{p0} AND status = 0 ORDER BY sort, id]]></select>
+    <select id="banners_1" resultType="java.util.Map">
+        <![CDATA[SELECT id, title, position, image_url, link_type, link_value, city_code, sort, start_at, end_at FROM boss_ops.cms_banner WHERE status = 0 AND (start_at IS NULL OR start_at <= now()) AND (end_at IS NULL OR end_at >= now())]]>
+        <if test="position != null and position != ''">AND position = #{position}</if>
+        <![CDATA[ ORDER BY sort, id]]>
+    </select>
+    <select id="articles_count" resultType="java.lang.Long">
+        <![CDATA[SELECT COUNT(*) FROM boss_ops.cms_article a WHERE a.deleted = 0 AND a.status = 1]]>
+        <if test="category != null">AND a.category = #{category}</if>
+        <if test="keyword != null">AND (a.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR a.summary ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+    </select>
+    <select id="articles_list" resultType="java.util.Map">
+        <![CDATA[SELECT a.id, a.title, a.category, a.cover_url, a.summary, a.author, a.is_top, a.view_count, a.published_at, a.created_at FROM boss_ops.cms_article a WHERE a.deleted = 0 AND a.status = 1]]>
+        <if test="category != null">AND a.category = #{category}</if>
+        <if test="keyword != null">AND (a.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR a.summary ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <![CDATA[ ORDER BY a.is_top DESC, a.published_at DESC NULLS LAST, a.id DESC LIMIT #{limit} OFFSET #{offset}]]>
+    </select>
+</mapper>

@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.job">
+    <update id="auditLog_1"><![CDATA[INSERT INTO boss_ops.sys_operation_log (admin_id, admin_name, module, action, method, request_uri, duration_ms, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},0,1)]]></update>
+    <select id="auditLog_2" resultType="java.lang.String"><![CDATA[SELECT username FROM boss_ops.sys_admin WHERE id = #{p0}]]></select>
+    <select id="configInt_1" resultType="java.util.Map"><![CDATA[SELECT config_value FROM boss_ops.sys_config WHERE config_key = #{p0}]]></select>
+    <select id="reportTarget_1" resultType="java.util.Map"><![CDATA[SELECT id, user_id, company_id, job_id, conv_key, last_msg_preview, status FROM boss_im.im_conversation WHERE id = #{p0}]]></select>
+    <select id="reportTarget_2" resultType="java.util.Map"><![CDATA[SELECT id, user_no, nickname, status, real_name_status, phone_cipher FROM boss_user.u_user WHERE id = #{p0}]]></select>
+    <select id="reportTarget_5" resultType="java.util.Map"><![CDATA[SELECT id, conv_id, sender_id, sender_role, msg_type, content, status, created_at FROM boss_im.im_message WHERE id = #{p0} LIMIT 1]]></select>
+    <select id="reportTarget_3" resultType="java.util.Map"><![CDATA[SELECT id, name, short_name, verify_status, status, city_code, industry_code FROM boss_user.u_company WHERE id = #{p0}]]></select>
+    <select id="reportTarget_4" resultType="java.util.Map"><![CDATA[SELECT id, job_no, title, company_id, recruiter_id, status, city_code, salary_min, salary_max FROM boss_job.job WHERE id = #{p0}]]></select>
+    <select id="requireReport_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_report WHERE id = #{p0}]]></select>
+    <select id="notifyJobOwner_1" resultType="java.util.Map"><![CDATA[SELECT user_id FROM boss_user.u_recruiter WHERE id = #{p0}]]></select>
+    <update id="writeJobLog_1"><![CDATA[INSERT INTO boss_job.job_audit_log (job_id, action, operator_type, operator_id, remark, snapshot) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5}::jsonb)]]></update>
+    <select id="requireCategory_1" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job_category WHERE id = #{p0}]]></select>
+    <select id="requireJob_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_job.job WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="jobDetail_1" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_im.im_conversation WHERE job_id = #{p0}]]></select>
+    <select id="jobDetail_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_application.app_application WHERE job_id = #{p0}]]></select>
+    <select id="jobDetail_3" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_report WHERE target_type = 1 AND target_id = #{p0} ORDER BY id DESC LIMIT 20]]></select>
+    <select id="jobDetail_4" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_job.job_audit_log WHERE job_id = #{p0} ORDER BY id DESC LIMIT 30]]></select>
+    <select id="jobDetail_5" resultType="java.util.Map"><![CDATA[SELECT id, user_id, real_name, position_title, verify_status, status FROM boss_user.u_recruiter WHERE id = #{p0}]]></select>
+    <select id="jobDetail_6" resultType="java.util.Map"><![CDATA[SELECT id, name, short_name, logo, industry_code, scale_code, city_code, verify_status, status FROM boss_user.u_company WHERE id = #{p0}]]></select>
+    <select id="conversationMessages_1" resultType="java.util.Map"><![CDATA[SELECT id, conv_id, seq, sender_id, sender_role, msg_type, content, client_msg_id, status, created_at FROM boss_im.im_message WHERE conv_id = #{p0} AND seq < #{p1} ORDER BY seq ASC LIMIT #{p2}]]></select>
+    <select id="conversationMessages_2" resultType="java.util.Map"><![CDATA[SELECT cv.*, u.nickname AS user_nickname, c.name AS company_name FROM boss_im.im_conversation cv LEFT JOIN boss_user.u_user u ON u.id = cv.user_id LEFT JOIN boss_user.u_company c ON c.id = cv.company_id WHERE cv.id = #{p0}]]></select>
+    <update id="importWords_1"><![CDATA[INSERT INTO boss_ops.sys_sensitive_word (word, word_type, action, status, created_by) VALUES (#{p0},#{p1},#{p2},0,#{p3})]]></update>
+    <select id="importWords_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_sensitive_word WHERE word = #{p0}]]></select>
+    <update id="deleteWord_1"><![CDATA[DELETE FROM boss_ops.sys_sensitive_word WHERE id = #{p0}]]></update>
+    <select id="deleteWord_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_sensitive_word WHERE id = #{p0}]]></select>
+    <select id="updateWord_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_sensitive_word WHERE id = #{p0}]]></select>
+    <update id="updateWord_2"><![CDATA[UPDATE boss_ops.sys_sensitive_word SET word = COALESCE(#{p0}, word), word_type = COALESCE(#{p1}, word_type), action = COALESCE(#{p2}, action), status = COALESCE(#{p3}, status), remark = COALESCE(#{p4}, remark), updated_at = now() WHERE id = #{p5}]]></update>
+    <select id="updateWord_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_sensitive_word WHERE id = #{p0}]]></select>
+    <select id="createWord_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_sensitive_word WHERE id = #{p0}]]></select>
+    <select id="createWord_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_sensitive_word (word, word_type, action, status, remark, created_by) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5}) RETURNING id]]></select>
+    <select id="createWord_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_sensitive_word WHERE word = #{p0}]]></select>
+    <select id="handleReport_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_punishment WHERE id = #{p0}]]></select>
+    <select id="handleReport_2" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_report WHERE id = #{p0}]]></select>
+    <update id="handleReport_3"><![CDATA[UPDATE boss_ops.sys_report SET status = #{p0}, handler_id = #{p1}, handle_action = #{p2}, handle_result = #{p3}, handled_at = now(), updated_at = now() WHERE id = #{p4} AND status IN (0,1)]]></update>
+    <update id="handleReport_4"><![CDATA[UPDATE boss_job.job SET status = 4, audit_remark = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="handleReport_5" resultType="java.util.Map"><![CDATA[SELECT id, title FROM boss_job.job WHERE company_id = #{p0} AND deleted = 0 AND status IN (1,2)]]></select>
+    <update id="handleReport_6"><![CDATA[UPDATE boss_user.u_company SET status = 1, updated_at = now() WHERE id = #{p0}]]></update>
+    <update id="handleReport_7"><![CDATA[UPDATE boss_job.job SET status = 4, audit_remark = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="handleReport_8" resultType="java.util.Map"><![CDATA[SELECT id, title, recruiter_id, publisher_id, status FROM boss_job.job WHERE id = #{p0}]]></select>
+    <update id="handleReport_9"><![CDATA[UPDATE boss_user.u_recruiter SET status = 1, updated_at = now() WHERE id = #{p0}]]></update>
+    <update id="handleReport_10"><![CDATA[UPDATE boss_user.u_user SET status = 1, ban_until = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="handleReport_11" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_punishment (user_id, user_role, punish_type, reason, start_at, end_at, related_report_id, operator_id, status) VALUES (#{p0},#{p1},#{p2},#{p3},now(),#{p4},#{p5},#{p6},1) RETURNING id]]></select>
+    <select id="acceptReport_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_report WHERE id = #{p0}]]></select>
+    <update id="acceptReport_2"><![CDATA[UPDATE boss_ops.sys_report SET status = 1, handler_id = #{p0}, updated_at = now() WHERE id = #{p1} AND status = 0]]></update>
+    <select id="reportDetail_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_report WHERE target_owner_id = #{p0} ORDER BY id DESC LIMIT 10]]></select>
+    <select id="reportDetail_2" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_punishment WHERE related_report_id = #{p0} ORDER BY id DESC]]></select>
+    <update id="deleteCategory_1"><![CDATA[DELETE FROM boss_job.job_category WHERE id = #{p0}]]></update>
+    <select id="deleteCategory_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE category_id = #{p0} AND deleted = 0]]></select>
+    <select id="deleteCategory_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job_category WHERE parent_id = #{p0}]]></select>
+    <select id="categoryStatus_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_job.job_category WHERE id = #{p0}]]></select>
+    <update id="categoryStatus_2"><![CDATA[UPDATE boss_job.job_category SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="updateCategory_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_job.job_category WHERE id = #{p0}]]></select>
+    <update id="updateCategory_2"><![CDATA[UPDATE boss_job.job_category SET name = COALESCE(#{p0}, name), icon = COALESCE(#{p1}, icon), sort = COALESCE(#{p2}, sort), parent_id = COALESCE(#{p3}, parent_id), status = COALESCE(#{p4}, status), updated_at = now() WHERE id = #{p5}]]></update>
+    <select id="createCategory_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_job.job_category WHERE id = #{p0}]]></select>
+    <select id="createCategory_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_job.job_category (parent_id, code, name, level, icon, sort, status) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6}) RETURNING id]]></select>
+    <select id="createCategory_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job_category WHERE code = #{p0}]]></select>
+    <select id="categories_1" resultType="java.util.Map"><![CDATA[SELECT id, parent_id, code, name, level, icon, sort, status, created_at, updated_at FROM boss_job.job_category ORDER BY sort, id]]></select>
+    <select id="top_1" resultType="java.util.Map"><![CDATA[SELECT id, job_no, title, status, top_until, updated_at FROM boss_job.job WHERE id = #{p0}]]></select>
+    <update id="top_2"><![CDATA[UPDATE boss_job.job SET top_until = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <update id="top_3"><![CDATA[UPDATE boss_job.job SET top_until = NULL, updated_at = now() WHERE id = #{p0}]]></update>
+    <select id="restore_1" resultType="java.util.Map"><![CDATA[SELECT id, job_no, title, status, online_at, expire_at, updated_at FROM boss_job.job WHERE id = #{p0}]]></select>
+    <update id="restore_2"><![CDATA[UPDATE boss_job.job SET status = 2, audit_remark = #{p0}, online_at = now(), refresh_at = now(), expire_at = now() + (#{p1} * INTERVAL '1 day'), updated_at = now() WHERE id = #{p2}]]></update>
+    <select id="forceOffline_1" resultType="java.util.Map"><![CDATA[SELECT id, job_no, title, status, audit_remark, updated_at FROM boss_job.job WHERE id = #{p0}]]></select>
+    <update id="forceOffline_2"><![CDATA[UPDATE boss_job.job SET status = 4, audit_remark = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="rejectJob_1" resultType="java.util.Map"><![CDATA[SELECT id, job_no, title, status, audit_remark, updated_at FROM boss_job.job WHERE id = #{p0}]]></select>
+    <update id="rejectJob_2"><![CDATA[UPDATE boss_job.job SET status = 3, audit_remark = #{p0}, updated_at = now() WHERE id = #{p1} AND status = 1]]></update>
+    <select id="approveJob_1" resultType="java.util.Map"><![CDATA[SELECT id, job_no, title, status, online_at, refresh_at, expire_at, audit_remark FROM boss_job.job WHERE id = #{p0}]]></select>
+    <update id="approveJob_2"><![CDATA[UPDATE boss_job.job SET status = 2, audit_remark = #{p0}, online_at = now(), refresh_at = now(), expire_at = now() + (#{p1} * INTERVAL '1 day'), updated_at = now() WHERE id = #{p2} AND status = 1]]></update>
+    <select id="jobAudits_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_job.job j
+        LEFT JOIN boss_user.u_company c ON c.id = j.company_id
+        LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id
+        LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id WHERE j.deleted = 0
+        <if test="status != null">AND j.status = #{status}</if>
+        <if test="companyId != null">AND j.company_id = #{companyId}</if>
+        <if test="keyword != null">AND (j.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR j.job_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND j.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND j.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="jobAudits_list" resultType="java.util.Map">
+        SELECT j.id, j.job_no, j.company_id, j.recruiter_id, j.title, j.category_id, j.salary_min, j.salary_max, j.city_code,
+               j.experience_code, j.degree_code, j.status, j.audit_remark, j.created_at, j.updated_at,
+               c.name AS company_name, c.verify_status AS company_verify_status, c.status AS company_status,
+               r.real_name AS recruiter_name, cat.name AS category_name
+        FROM boss_job.job j
+        LEFT JOIN boss_user.u_company c ON c.id = j.company_id
+        LEFT JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id
+        LEFT JOIN boss_job.job_category cat ON cat.id = j.category_id WHERE j.deleted = 0
+        <if test="status != null">AND j.status = #{status}</if>
+        <if test="companyId != null">AND j.company_id = #{companyId}</if>
+        <if test="keyword != null">AND (j.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR j.job_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND j.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND j.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY j.id ASC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="jobs_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_job.job j
+        LEFT JOIN boss_user.u_company c ON c.id = j.company_id WHERE j.deleted = 0
+        <if test="keyword != null">AND (j.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR j.job_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="status != null">AND j.status = #{status}</if>
+        <if test="companyId != null">AND j.company_id = #{companyId}</if>
+        <if test="cityCode != null">AND j.city_code = #{cityCode}</if>
+        <if test="categoryId != null">AND j.category_id = #{categoryId}</if>
+        <if test="top"><![CDATA[AND j.top_until IS NOT NULL AND j.top_until > now()]]></if>
+        <if test="startDate != null"><![CDATA[AND j.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND j.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="jobs_list" resultType="java.util.Map">
+        SELECT j.id, j.job_no, j.company_id, j.recruiter_id, j.title, j.category_id, j.salary_min, j.salary_max, j.city_code,
+               j.status, j.audit_remark, j.online_at, j.expire_at, j.refresh_at, j.top_until, j.urgent_until,
+               j.view_count, j.chat_count, j.apply_count, j.created_at, j.updated_at,
+               c.name AS company_name, c.verify_status AS company_verify_status, c.status AS company_status
+        FROM boss_job.job j
+        LEFT JOIN boss_user.u_company c ON c.id = j.company_id WHERE j.deleted = 0
+        <if test="keyword != null">AND (j.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR j.job_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="status != null">AND j.status = #{status}</if>
+        <if test="companyId != null">AND j.company_id = #{companyId}</if>
+        <if test="cityCode != null">AND j.city_code = #{cityCode}</if>
+        <if test="categoryId != null">AND j.category_id = #{categoryId}</if>
+        <if test="top"><![CDATA[AND j.top_until IS NOT NULL AND j.top_until > now()]]></if>
+        <if test="startDate != null"><![CDATA[AND j.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND j.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY j.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="resumeInspect_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_resume.resume r LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE 1=1
+        <if test="keyword != null">AND (r.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.user_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="userId != null">AND r.user_id = #{userId}</if>
+        <if test="hasReport">AND EXISTS (SELECT 1 FROM boss_ops.sys_report sr WHERE sr.target_type = 4 AND sr.target_id = r.id)</if>
+        <if test="startDate != null"><![CDATA[AND r.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND r.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="resumeInspect_list" resultType="java.util.Map">
+        SELECT r.id, r.user_id, r.title, r.completeness, r.is_open, r.top_until, r.refreshed_at, r.created_at, r.updated_at,
+               u.nickname, u.user_no, u.phone_cipher, u.real_name_status, u.status AS user_status,
+               (SELECT count(*) FROM boss_ops.sys_report sr WHERE sr.target_type = 4 AND sr.target_id = r.id) AS report_count,
+               (SELECT count(*) FROM boss_resume.resume_view_log v WHERE v.resume_id = r.id) AS view_count
+        FROM boss_resume.resume r LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE 1=1
+        <if test="keyword != null">AND (r.title ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.user_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="userId != null">AND r.user_id = #{userId}</if>
+        <if test="hasReport">AND EXISTS (SELECT 1 FROM boss_ops.sys_report sr WHERE sr.target_type = 4 AND sr.target_id = r.id)</if>
+        <if test="startDate != null"><![CDATA[AND r.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND r.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY r.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="reports_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_report r WHERE 1=1
+        <if test="status != null">AND r.status = #{status}</if>
+        <if test="targetType != null">AND r.target_type = #{targetType}</if>
+        <if test="reasonCode != null">AND r.reason_code = #{reasonCode}</if>
+        <if test="keyword != null">AND (r.report_no ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR r.description ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND r.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND r.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="reports_list" resultType="java.util.Map">
+        SELECT r.* FROM boss_ops.sys_report r WHERE 1=1
+        <if test="status != null">AND r.status = #{status}</if>
+        <if test="targetType != null">AND r.target_type = #{targetType}</if>
+        <if test="reasonCode != null">AND r.reason_code = #{reasonCode}</if>
+        <if test="keyword != null">AND (r.report_no ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR r.description ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND r.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND r.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY r.status, r.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="sensitiveWords_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_sensitive_word s WHERE 1=1
+        <if test="keyword != null">AND s.word ILIKE ('%' || CAST(#{keyword} AS text) || '%')</if>
+        <if test="wordType != null">AND s.word_type = #{wordType}</if>
+        <if test="action != null">AND s.action = #{action}</if>
+        <if test="status != null">AND s.status = #{status}</if>
+    </select>
+    <select id="sensitiveWords_list" resultType="java.util.Map">
+        SELECT s.* FROM boss_ops.sys_sensitive_word s WHERE 1=1
+        <if test="keyword != null">AND s.word ILIKE ('%' || CAST(#{keyword} AS text) || '%')</if>
+        <if test="wordType != null">AND s.word_type = #{wordType}</if>
+        <if test="action != null">AND s.action = #{action}</if>
+        <if test="status != null">AND s.status = #{status}</if>
+        ORDER BY s.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="conversations_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_im.im_conversation cv
+        LEFT JOIN boss_user.u_user u ON u.id = cv.user_id
+        LEFT JOIN boss_user.u_company c ON c.id = cv.company_id WHERE 1=1
+        <if test="keyword != null">AND (cv.conv_key ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="userId != null">AND cv.user_id = #{userId}</if>
+        <if test="recruiterId != null">AND cv.recruiter_id = #{recruiterId}</if>
+        <if test="companyId != null">AND cv.company_id = #{companyId}</if>
+        <if test="reported">AND EXISTS (SELECT 1 FROM boss_ops.sys_report sr WHERE sr.target_type = 5 AND sr.target_id = cv.id)</if>
+        <if test="startDate != null"><![CDATA[AND cv.last_msg_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND cv.last_msg_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="conversations_list" resultType="java.util.Map">
+        SELECT cv.id, cv.conv_key, cv.job_id, cv.company_id, cv.recruiter_id, cv.user_id, cv.source, cv.last_msg_type,
+               cv.last_msg_preview, cv.last_msg_at, cv.contact_status, cv.status, cv.created_at, cv.updated_at,
+               u.nickname AS user_nickname, c.name AS company_name,
+               (SELECT count(*) FROM boss_im.im_message m WHERE m.conv_id = cv.id) AS message_count,
+               (SELECT count(*) FROM boss_ops.sys_report sr WHERE sr.target_type = 5 AND sr.target_id = cv.id) AS report_count
+        FROM boss_im.im_conversation cv
+        LEFT JOIN boss_user.u_user u ON u.id = cv.user_id
+        LEFT JOIN boss_user.u_company c ON c.id = cv.company_id WHERE 1=1
+        <if test="keyword != null">AND (cv.conv_key ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="userId != null">AND cv.user_id = #{userId}</if>
+        <if test="recruiterId != null">AND cv.recruiter_id = #{recruiterId}</if>
+        <if test="companyId != null">AND cv.company_id = #{companyId}</if>
+        <if test="reported">AND EXISTS (SELECT 1 FROM boss_ops.sys_report sr WHERE sr.target_type = 5 AND sr.target_id = cv.id)</if>
+        <if test="startDate != null"><![CDATA[AND cv.last_msg_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND cv.last_msg_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY cv.last_msg_at DESC NULLS LAST, cv.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

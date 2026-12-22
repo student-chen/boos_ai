@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.resume.mapper.ViewLogMapper">
+
+    <select id="countRecent" resultType="int">
+        SELECT COUNT(1) FROM boss_resume.resume_view_log WHERE user_id = #{resumeOwnerId} AND viewer_id = #{viewerId}
+        AND view_type = #{viewType} AND created_at &gt; now() - CAST(#{freeDays} AS int) * interval '1 day'
+    </select>
+
+    <select id="countTodayViewed" resultType="int">
+        SELECT COUNT(1) FROM boss_resume.resume_view_log WHERE viewer_id = #{viewerId} AND view_type = 2
+        AND created_at &gt;= date_trunc('day', now())
+    </select>
+
+    <select id="selectViews" resultType="com.bossai.resume.mapper.row.ViewLogRow">
+        SELECT COALESCE(NULLIF(r.real_name, ''), NULLIF(u.nickname, ''), '招聘者') AS viewer_name, c.name AS company_name, j.title AS job_title, vl.view_type, vl.created_at
+        FROM boss_resume.resume_view_log vl LEFT JOIN boss_user.u_recruiter r ON r.user_id = vl.viewer_id LEFT JOIN boss_user.u_user u ON u.id = vl.viewer_id LEFT JOIN boss_user.u_company c ON c.id = vl.company_id LEFT JOIN boss_job.job j ON j.id = vl.job_id
+        WHERE vl.user_id = #{userId} ORDER BY vl.created_at DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countViews" resultType="long">
+        SELECT COUNT(1) FROM boss_resume.resume_view_log WHERE user_id = #{userId}
+    </select>
+
+</mapper>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.im.mapper.ConversationMapper">
+
+    <select id="selectByKey" resultType="com.bossai.im.entity.ConversationEntity">
+        SELECT * FROM boss_im.im_conversation WHERE conv_key = #{convKey} LIMIT 1
+    </select>
+
+    <select id="selectByJobUserRecruiter" resultType="com.bossai.im.entity.ConversationEntity">
+        SELECT * FROM boss_im.im_conversation WHERE job_id = #{jobId} AND user_id = #{userId} AND recruiter_id = #{recruiterId} LIMIT 1
+    </select>
+
+    <select id="selectForUpdate" resultType="com.bossai.im.entity.ConversationEntity">
+        SELECT * FROM boss_im.im_conversation WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="selectUserList" resultType="com.bossai.im.entity.ConversationEntity">
+        SELECT * FROM boss_im.im_conversation WHERE user_id = #{userId}
+        ORDER BY last_msg_at DESC NULLS LAST, id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countUserList" resultType="long">
+        SELECT COUNT(1) FROM boss_im.im_conversation WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectRecruiterList" resultType="com.bossai.im.entity.ConversationEntity">
+        SELECT * FROM boss_im.im_conversation WHERE recruiter_id = #{recruiterId}
+        ORDER BY last_msg_at DESC NULLS LAST, id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countRecruiterList" resultType="long">
+        SELECT COUNT(1) FROM boss_im.im_conversation WHERE recruiter_id = #{recruiterId}
+    </select>
+
+    <update id="updateLastOnUserSend">
+        UPDATE boss_im.im_conversation SET last_msg_id = #{msgId}, last_msg_type = #{msgType}, last_msg_preview = #{preview},
+        last_msg_at = #{at}, recruiter_unread = recruiter_unread + 1,
+        user_last_read_seq = GREATEST(user_last_read_seq, #{seq}) WHERE id = #{id}
+    </update>
+
+    <update id="updateLastOnRecruiterSend">
+        UPDATE boss_im.im_conversation SET last_msg_id = #{msgId}, last_msg_type = #{msgType}, last_msg_preview = #{preview},
+        last_msg_at = #{at}, user_unread = user_unread + 1,
+        recruiter_last_read_seq = GREATEST(recruiter_last_read_seq, #{seq}) WHERE id = #{id}
+    </update>
+
+    <update id="updateLastOnSystemSend">
+        UPDATE boss_im.im_conversation SET last_msg_id = #{msgId}, last_msg_type = #{msgType}, last_msg_preview = #{preview},
+        last_msg_at = #{at} WHERE id = #{id}
+    </update>
+
+    <update id="updateLastPreview">
+        UPDATE boss_im.im_conversation SET last_msg_preview = #{preview} WHERE id = #{id}
+    </update>
+
+    <update id="updateUserRead">
+        UPDATE boss_im.im_conversation SET user_last_read_seq = GREATEST(user_last_read_seq, #{seq}), user_unread = #{unread} WHERE id = #{id}
+    </update>
+
+    <update id="updateRecruiterRead">
+        UPDATE boss_im.im_conversation SET recruiter_last_read_seq = GREATEST(recruiter_last_read_seq, #{seq}), recruiter_unread = #{unread} WHERE id = #{id}
+    </update>
+
+    <update id="updateContactStatus">
+        UPDATE boss_im.im_conversation SET contact_status = #{contactStatus} WHERE id = #{id}
+    </update>
+
+    <select id="sumUserUnread" resultType="long">
+        SELECT COALESCE(SUM(user_unread), 0) FROM boss_im.im_conversation WHERE user_id = #{userId}
+    </select>
+
+    <select id="sumRecruiterUnread" resultType="long">
+        SELECT COALESCE(SUM(recruiter_unread), 0) FROM boss_im.im_conversation WHERE recruiter_id = #{recruiterId}
+    </select>
+
+    <select id="countUserUnreadConv" resultType="long">
+        SELECT COUNT(1) FROM boss_im.im_conversation WHERE user_id = #{userId} AND user_unread &gt; 0
+    </select>
+
+    <select id="countRecruiterUnreadConv" resultType="long">
+        SELECT COUNT(1) FROM boss_im.im_conversation WHERE recruiter_id = #{recruiterId} AND recruiter_unread &gt; 0
+    </select>
+
+    <select id="countByCreatedRange" resultType="long">
+        SELECT COUNT(1) FROM boss_im.im_conversation WHERE created_at &gt;= #{from} AND created_at &lt; #{to}
+    </select>
+
+</mapper>

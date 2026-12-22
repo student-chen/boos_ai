@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.stat">
+    <select id="summary_1" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_order WHERE status = 1]]></select>
+    <select id="summary_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE deleted = 0 AND status = 2]]></select>
+    <select id="summary_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_user.u_company WHERE deleted = 0]]></select>
+    <select id="summary_4" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_user.u_recruiter]]></select>
+    <select id="summary_5" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_user.u_user WHERE deleted = 0]]></select>
+    <select id="summary_6" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_feedback WHERE status = 0]]></select>
+    <select id="summary_7" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_refund WHERE status = 0]]></select>
+    <select id="summary_8" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_report WHERE status IN (0,1)]]></select>
+    <select id="summary_9" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE status = 1 AND deleted = 0]]></select>
+    <select id="summary_10" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_user.u_company_audit WHERE status = 1]]></select>
+    <select id="totalPaidAmount" resultType="java.lang.Long"><![CDATA[SELECT COALESCE(SUM(pay_amount),0)::bigint FROM boss_payment.pay_order WHERE status = 1]]></select>
+    <select id="totalRefundAmount" resultType="java.lang.Long"><![CDATA[SELECT COALESCE(SUM(amount),0)::bigint FROM boss_payment.pay_refund WHERE status = 1]]></select>
+    <select id="todayNewUsers" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_user.u_user WHERE deleted = 0 AND created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="todayNewJobs" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE deleted = 0 AND created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="todayApplications" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_application.app_application WHERE applied_at >= CAST(#{p0} AS date) AND applied_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="todayConversations" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_im.im_conversation WHERE created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="todayPaidAmount" resultType="java.lang.Long"><![CDATA[SELECT COALESCE(SUM(pay_amount),0)::bigint FROM boss_payment.pay_order WHERE status = 1 AND paid_at >= CAST(#{p0} AS date) AND paid_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="todayOrderCount" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_order WHERE status = 1 AND paid_at >= CAST(#{p0} AS date) AND paid_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="periodNewUsers" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_user.u_user WHERE deleted = 0 AND created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="periodNewJobs" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE deleted = 0 AND created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="periodApplications" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_application.app_application WHERE applied_at >= CAST(#{p0} AS date) AND applied_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="periodConversations" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_im.im_conversation WHERE created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="periodPaidAmount" resultType="java.lang.Long"><![CDATA[SELECT COALESCE(SUM(pay_amount),0)::bigint FROM boss_payment.pay_order WHERE status = 1 AND paid_at >= CAST(#{p0} AS date) AND paid_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="periodOrderCount" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_order WHERE status = 1 AND paid_at >= CAST(#{p0} AS date) AND paid_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="seriesNewUsers" resultType="java.util.Map"><![CDATA[SELECT to_char(created_at, 'YYYY-MM-DD') AS d, COUNT(*)::bigint AS c FROM boss_user.u_user WHERE deleted = 0 AND created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+    <select id="seriesNewJobs" resultType="java.util.Map"><![CDATA[SELECT to_char(created_at, 'YYYY-MM-DD') AS d, COUNT(*)::bigint AS c FROM boss_job.job WHERE deleted = 0 AND created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+    <select id="seriesApplications" resultType="java.util.Map"><![CDATA[SELECT to_char(applied_at, 'YYYY-MM-DD') AS d, COUNT(*)::bigint AS c FROM boss_application.app_application WHERE applied_at >= CAST(#{p0} AS date) AND applied_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+    <select id="seriesConversations" resultType="java.util.Map"><![CDATA[SELECT to_char(created_at, 'YYYY-MM-DD') AS d, COUNT(*)::bigint AS c FROM boss_im.im_conversation WHERE created_at >= CAST(#{p0} AS date) AND created_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+    <select id="seriesPaidAmount" resultType="java.util.Map"><![CDATA[SELECT to_char(paid_at, 'YYYY-MM-DD') AS d, COALESCE(SUM(pay_amount),0)::bigint AS c FROM boss_payment.pay_order WHERE status = 1 AND paid_at >= CAST(#{p0} AS date) AND paid_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+    <select id="seriesOrderCount" resultType="java.util.Map"><![CDATA[SELECT to_char(paid_at, 'YYYY-MM-DD') AS d, COUNT(*)::bigint AS c FROM boss_payment.pay_order WHERE status = 1 AND paid_at >= CAST(#{p0} AS date) AND paid_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+    <select id="statDaily_count" resultType="java.lang.Long">
+        <![CDATA[SELECT COUNT(*) FROM boss_ops.sys_stat_daily s WHERE 1=1]]>
+        <if test="startDate != null"><![CDATA[ AND s.stat_date >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[ AND s.stat_date < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        <if test="metricKey != null"> AND s.metric_key = #{metricKey}</if>
+    </select>
+    <select id="statDaily_list" resultType="java.util.Map">
+        <![CDATA[SELECT s.* FROM boss_ops.sys_stat_daily s WHERE 1=1]]>
+        <if test="startDate != null"><![CDATA[ AND s.stat_date >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[ AND s.stat_date < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        <if test="metricKey != null"> AND s.metric_key = #{metricKey}</if>
+        <![CDATA[ ORDER BY s.stat_date DESC, s.metric_key ASC LIMIT #{limit} OFFSET #{offset}]]>
+    </select>
+    <update id="upsertStatDaily"><![CDATA[
+        INSERT INTO boss_ops.sys_stat_daily (stat_date, metric_key, metric_value, updated_at)
+        VALUES (CAST(#{p0} AS date), #{p1}, #{p2}, now())
+        ON CONFLICT (stat_date, metric_key) DO UPDATE SET metric_value = EXCLUDED.metric_value, updated_at = now()
+    ]]></update>
+</mapper>

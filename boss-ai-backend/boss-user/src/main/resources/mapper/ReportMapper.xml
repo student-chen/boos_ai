@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.user.mapper.ReportMapper">
+
+    <select id="selectTargetOwner" resultType="java.lang.Long">
+        SELECT CASE #{targetType}
+            WHEN 1 THEN (SELECT r.user_id FROM boss_job.job j JOIN boss_user.u_recruiter r ON r.id = j.recruiter_id
+                         WHERE j.id = #{targetId} AND j.deleted = 0)
+            WHEN 3 THEN #{targetId}
+            WHEN 4 THEN (SELECT m.sender_id FROM boss_im.im_message m WHERE m.id = #{targetId} LIMIT 1)
+            WHEN 5 THEN (SELECT user_id FROM boss_resume.resume WHERE id = #{targetId})
+            ELSE NULL END
+    </select>
+
+    <select id="countPendingDuplicate" resultType="long">
+        SELECT COUNT(1) FROM boss_ops.sys_report
+        WHERE reporter_id = #{reporterId} AND target_type = #{targetType} AND target_id = #{targetId}
+          AND status IN (0, 1)
+    </select>
+
+    <select id="insertReport" resultType="java.lang.Long">
+        INSERT INTO boss_ops.sys_report (report_no, reporter_id, reporter_role, target_type, target_id,
+                                         target_owner_id, reason_code, description, evidence, status)
+        VALUES (#{reportNo}, #{reporterId}, #{reporterRole}, #{targetType}, #{targetId},
+                #{targetOwnerId}, #{reasonCode}, #{description}, CAST(#{evidence} AS jsonb), 0)
+        RETURNING id
+    </select>
+
+    <select id="selectById" resultType="java.util.LinkedHashMap">
+        SELECT id, report_no, status, created_at FROM boss_ops.sys_report WHERE id = #{id}
+    </select>
+
+</mapper>

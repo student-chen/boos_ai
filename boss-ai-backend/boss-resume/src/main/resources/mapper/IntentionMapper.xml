@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bossai.resume.mapper.IntentionMapper">
+
+    <update id="clearDefault">
+        UPDATE boss_resume.resume_intention SET is_default = 0 WHERE resume_id = #{resumeId}
+    </update>
+
+    <select id="selectDefaultBriefs" resultType="com.bossai.resume.mapper.row.IntentionBrief">
+        SELECT DISTINCT ON (ri.resume_id) ri.resume_id, ri.city_code, ri.category_id, ri.salary_min, ri.salary_max, ri.job_type, reg.name AS city_name, cat.name AS category_name
+        FROM boss_resume.resume_intention ri LEFT JOIN boss_ops.sys_region reg ON reg.code = ri.city_code LEFT JOIN boss_job.job_category cat ON cat.id = ri.category_id
+        WHERE ri.resume_id IN <foreach collection="resumeIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY ri.resume_id, ri.is_default DESC, ri.id ASC
+    </select>
+
+</mapper>

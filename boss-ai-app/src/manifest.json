@@ -1,0 +1,36 @@
+{
+  "name": "BOSS AI 直聘",
+  "appid": "__UNI__BOSSAI",
+  "description": "BOSS AI 直聘 App 端（求职者 / 招聘者双身份）",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "vueVersion": "3",
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3,
+    "splashscreen": { "alwaysShowBeforeRender": true, "waiting": true, "autoclose": true, "delay": 0 },
+    "modules": {},
+    "distribute": {
+      "androidPermissions": ["<uses-permission android:name=\"android.permission.INTERNET\"/>"],
+      "ios": {},
+      "sdkConfigs": {}
+    }
+  },
+  "h5": {
+    "title": "BOSS AI 直聘",
+    "router": { "mode": "hash", "base": "./" },
+    "devServer": {
+      "port": 5175,
+      "proxy": {
+        "/api": { "target": "http://127.0.0.1:8080", "changeOrigin": true }
+      }
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": { "urlCheck": false },
+    "usingComponents": true
+  }
+}

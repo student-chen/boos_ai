@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.trade">
+    <select id="audit_1" resultType="java.lang.String"><![CDATA[SELECT username FROM boss_ops.sys_admin WHERE id = #{p0}]]></select>
+    <update id="compensateOrder_1"><![CDATA[UPDATE boss_payment.pay_order SET updated_at = now() WHERE order_no = #{p0}]]></update>
+    <select id="compensateOrder_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_payment.pay_membership (user_id, user_role, vip_level, package_id, order_id, start_at, end_at, status) VALUES (#{p0},#{p1},1,#{p2},#{p3},now(), now() + (#{p4} * INTERVAL '1 day'), 1) RETURNING id]]></select>
+    <update id="compensateOrder_3"><![CDATA[UPDATE boss_payment.pay_membership SET end_at = end_at + (#{p0} * INTERVAL '1 day'), package_id = #{p1}, order_id = #{p2}, updated_at = now() WHERE id = #{p3}]]></update>
+    <select id="compensateOrder_4" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_membership WHERE user_id = #{p0} AND user_role = #{p1} AND status = 1 AND end_at > now() ORDER BY id DESC LIMIT 1]]></select>
+    <select id="compensateOrder_5" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_membership WHERE order_id = #{p0}]]></select>
+    <select id="compensateOrder_6" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_asset_log WHERE biz_type IN ('order_pay','order_pay_compensate') AND biz_id = #{p0}]]></select>
+    <select id="compensateOrder_7" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_order WHERE order_no = #{p0}]]></select>
+    <select id="closeOrder_1" resultType="java.util.Map"><![CDATA[SELECT id, order_no, status, updated_at FROM boss_payment.pay_order WHERE order_no = #{p0}]]></select>
+    <update id="closeOrder_2"><![CDATA[UPDATE boss_payment.pay_order SET status = 3, updated_at = now() WHERE order_no = #{p0} AND status = 0]]></update>
+    <select id="closeOrder_3" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_order WHERE order_no = #{p0}]]></select>
+    <select id="orderDetail_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_membership WHERE order_id = #{p0} ORDER BY id DESC]]></select>
+    <select id="orderDetail_2" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_asset_log WHERE biz_type = 'order_pay' AND biz_id = #{p0} ORDER BY id DESC]]></select>
+    <select id="orderDetail_3" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_refund WHERE order_no = #{p0} ORDER BY id DESC]]></select>
+    <select id="orderDetail_4" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_order WHERE order_no = #{p0}]]></select>
+    <select id="packageStatus_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_package WHERE id = #{p0}]]></select>
+    <update id="packageStatus_2"><![CDATA[UPDATE boss_payment.pay_package SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="packageStatus_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_package WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="updatePackage_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_package WHERE id = #{p0}]]></select>
+    <update id="updatePackage_2"><![CDATA[UPDATE boss_payment.pay_package SET name = COALESCE(#{p0}, name), user_type = COALESCE(#{p1}, user_type), package_type = COALESCE(#{p2}, package_type), price = COALESCE(#{p3}, price), original_price = COALESCE(#{p4}, original_price), duration_days = COALESCE(#{p5}, duration_days), quantity = COALESCE(#{p6}, quantity), grant_config = COALESCE(#{p7}::jsonb, grant_config), icon = COALESCE(#{p8}, icon), description = COALESCE(#{p9}, description), sort = COALESCE(#{p10}, sort), status = COALESCE(#{p11}, status), updated_at = now() WHERE id = #{p12}]]></update>
+    <select id="updatePackage_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_package WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="createPackage_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_payment.pay_package WHERE id = #{p0}]]></select>
+    <select id="createPackage_2" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_payment.pay_package (code, name, user_type, package_type, price, original_price, duration_days, quantity, grant_config, icon, description, sort, status, deleted) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5},#{p6},#{p7},#{p8}::jsonb,#{p9},#{p10},#{p11},#{p12},0) RETURNING id]]></select>
+    <select id="createPackage_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_payment.pay_package WHERE code = #{p0}]]></select>
+    <update id="audit_2"><![CDATA[INSERT INTO boss_ops.sys_operation_log (admin_id, admin_name, module, action, method, request_uri, params, status) VALUES (#{p0}, #{p1}, 'system', #{p2}, 'AUDIT', '/admin/audit', #{p3}, 1)]]></update>
+    <select id="packages_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_payment.pay_package p WHERE 1=1
+        <if test="excludeDeleted">AND p.deleted = 0</if>
+        <if test="keyword != null">AND (p.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR p.code ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="userType != null">AND p.user_type = #{userType}</if>
+        <if test="packageType != null">AND p.package_type = #{packageType}</if>
+        <if test="status != null">AND p.status = #{status}</if>
+    </select>
+    <select id="packages_list" resultType="java.util.Map">
+        SELECT p.id, p.code, p.name, p.user_type, p.package_type, p.price, p.original_price, p.duration_days,
+               p.quantity, p.grant_config, p.icon, p.description, p.sort, p.status, p.deleted, p.created_at, p.updated_at
+        FROM boss_payment.pay_package p WHERE 1=1
+        <if test="excludeDeleted">AND p.deleted = 0</if>
+        <if test="keyword != null">AND (p.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR p.code ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="userType != null">AND p.user_type = #{userType}</if>
+        <if test="packageType != null">AND p.package_type = #{packageType}</if>
+        <if test="status != null">AND p.status = #{status}</if>
+        ORDER BY p.sort, p.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="orders_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_payment.pay_order o WHERE 1=1
+        <if test="orderNo != null">AND o.order_no ILIKE ('%' || CAST(#{orderNo} AS text) || '%')</if>
+        <if test="userId != null">AND o.user_id = #{userId}</if>
+        <if test="userRole != null">AND o.user_role = #{userRole}</if>
+        <if test="status != null">AND o.status = #{status}</if>
+        <if test="payChannel != null">AND o.pay_channel = #{payChannel}</if>
+        <if test="packageCode != null">AND o.package_snapshot->>'code' = #{packageCode}</if>
+        <if test="minAmount != null"><![CDATA[AND o.pay_amount >= #{minAmount}]]></if>
+        <if test="maxAmount != null"><![CDATA[AND o.pay_amount <= #{maxAmount}]]></if>
+        <if test="startDate != null"><![CDATA[AND o.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND o.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="orders_list" resultType="java.util.Map">
+        SELECT o.id, o.order_no, o.user_id, o.user_role, o.package_id, o.package_snapshot, o.quantity,
+               o.original_amount, o.discount_amount, o.pay_amount, o.pay_channel, o.status, o.pay_no, o.paid_at, o.expire_at,
+               o.created_at, o.updated_at
+        FROM boss_payment.pay_order o WHERE 1=1
+        <if test="orderNo != null">AND o.order_no ILIKE ('%' || CAST(#{orderNo} AS text) || '%')</if>
+        <if test="userId != null">AND o.user_id = #{userId}</if>
+        <if test="userRole != null">AND o.user_role = #{userRole}</if>
+        <if test="status != null">AND o.status = #{status}</if>
+        <if test="payChannel != null">AND o.pay_channel = #{payChannel}</if>
+        <if test="packageCode != null">AND o.package_snapshot->>'code' = #{packageCode}</if>
+        <if test="minAmount != null"><![CDATA[AND o.pay_amount >= #{minAmount}]]></if>
+        <if test="maxAmount != null"><![CDATA[AND o.pay_amount <= #{maxAmount}]]></if>
+        <if test="startDate != null"><![CDATA[AND o.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND o.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY o.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="refunds_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_payment.pay_refund f WHERE 1=1
+        <if test="status != null">AND f.status = #{status}</if>
+        <if test="orderNo != null">AND f.order_no ILIKE ('%' || CAST(#{orderNo} AS text) || '%')</if>
+        <if test="refundNo != null">AND f.refund_no ILIKE ('%' || CAST(#{refundNo} AS text) || '%')</if>
+        <if test="userId != null">AND f.user_id = #{userId}</if>
+        <if test="startDate != null"><![CDATA[AND f.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND f.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="refunds_list" resultType="java.util.Map">
+        SELECT f.* FROM boss_payment.pay_refund f WHERE 1=1
+        <if test="status != null">AND f.status = #{status}</if>
+        <if test="orderNo != null">AND f.order_no ILIKE ('%' || CAST(#{orderNo} AS text) || '%')</if>
+        <if test="refundNo != null">AND f.refund_no ILIKE ('%' || CAST(#{refundNo} AS text) || '%')</if>
+        <if test="userId != null">AND f.user_id = #{userId}</if>
+        <if test="startDate != null"><![CDATA[AND f.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND f.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY f.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="assetLogs_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_payment.pay_asset_log l WHERE 1=1
+        <if test="userId != null">AND l.user_id = #{userId}</if>
+        <if test="userRole != null">AND l.user_role = #{userRole}</if>
+        <if test="assetType != null">AND l.asset_type = #{assetType}</if>
+        <if test="bizType != null">AND l.biz_type = #{bizType}</if>
+        <if test="bizId != null">AND l.biz_id = #{bizId}</if>
+        <if test="startDate != null"><![CDATA[AND l.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND l.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="assetLogs_list" resultType="java.util.Map">
+        SELECT l.* FROM boss_payment.pay_asset_log l WHERE 1=1
+        <if test="userId != null">AND l.user_id = #{userId}</if>
+        <if test="userRole != null">AND l.user_role = #{userRole}</if>
+        <if test="assetType != null">AND l.asset_type = #{assetType}</if>
+        <if test="bizType != null">AND l.biz_type = #{bizType}</if>
+        <if test="bizId != null">AND l.biz_id = #{bizId}</if>
+        <if test="startDate != null"><![CDATA[AND l.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND l.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY l.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="revenueTotals" resultType="java.util.Map"><![CDATA[SELECT COALESCE(SUM(o.pay_amount),0)::bigint AS total_paid_amount, COUNT(*) AS total_orders FROM boss_payment.pay_order o WHERE o.status IN (1,4) AND o.paid_at >= CAST(#{p0} AS date) AND o.paid_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="refundTotals" resultType="java.util.Map"><![CDATA[SELECT COALESCE(SUM(f.amount),0)::bigint AS total_refund_amount, COUNT(*) AS total_refunds FROM boss_payment.pay_refund f WHERE f.status = 1 AND f.refunded_at >= CAST(#{p0} AS date) AND f.refunded_at < CAST(#{p1} AS date) + INTERVAL '1 day']]></select>
+    <select id="revenue_day" resultType="java.util.Map"><![CDATA[SELECT to_char(o.paid_at, 'YYYY-MM-DD') AS label, COUNT(*) AS order_count, COALESCE(SUM(o.pay_amount),0)::bigint AS paid_amount FROM boss_payment.pay_order o WHERE o.status IN (1,4) AND o.paid_at >= CAST(#{p0} AS date) AND o.paid_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1 ORDER BY 1]]></select>
+    <select id="revenue_month" resultType="java.util.Map"><![CDATA[SELECT to_char(o.paid_at, 'YYYY-MM') AS label, COUNT(*) AS order_count, COALESCE(SUM(o.pay_amount),0)::bigint AS paid_amount FROM boss_payment.pay_order o WHERE o.status IN (1,4) AND o.paid_at >= CAST(#{p0} AS date) AND o.paid_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1 ORDER BY 1]]></select>
+    <select id="revenue_package" resultType="java.util.Map"><![CDATA[SELECT COALESCE(o.package_snapshot->>'name', o.package_snapshot->>'code', '未知套餐') AS label, COUNT(*) AS order_count, COALESCE(SUM(o.pay_amount),0)::bigint AS paid_amount FROM boss_payment.pay_order o WHERE o.status IN (1,4) AND o.paid_at >= CAST(#{p0} AS date) AND o.paid_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1 ORDER BY 1]]></select>
+    <select id="revenue_channel" resultType="java.util.Map"><![CDATA[SELECT o.pay_channel::text AS label, COUNT(*) AS order_count, COALESCE(SUM(o.pay_amount),0)::bigint AS paid_amount FROM boss_payment.pay_order o WHERE o.status IN (1,4) AND o.paid_at >= CAST(#{p0} AS date) AND o.paid_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1 ORDER BY 1]]></select>
+    <select id="refund_day" resultType="java.util.Map"><![CDATA[SELECT to_char(f.refunded_at, 'YYYY-MM-DD') AS label, COALESCE(SUM(f.amount),0)::bigint AS refund_amount FROM boss_payment.pay_refund f WHERE f.status = 1 AND f.refunded_at >= CAST(#{p0} AS date) AND f.refunded_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+    <select id="refund_month" resultType="java.util.Map"><![CDATA[SELECT to_char(f.refunded_at, 'YYYY-MM') AS label, COALESCE(SUM(f.amount),0)::bigint AS refund_amount FROM boss_payment.pay_refund f WHERE f.status = 1 AND f.refunded_at >= CAST(#{p0} AS date) AND f.refunded_at < CAST(#{p1} AS date) + INTERVAL '1 day' GROUP BY 1]]></select>
+</mapper>

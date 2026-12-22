@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.user">
+    <select id="replyFeedback_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_feedback WHERE id = #{p0}]]></select>
+    <update id="replyFeedback_2"><![CDATA[UPDATE boss_ops.sys_feedback SET reply = #{p0}, status = 1, replied_by = #{p1}, replied_at = now() WHERE id = #{p2}]]></update>
+    <select id="replyFeedback_3" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_feedback WHERE id = #{p0}]]></select>
+    <select id="revokePunishment_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_punishment WHERE id = #{p0}]]></select>
+    <update id="revokePunishment_2"><![CDATA[UPDATE boss_user.u_recruiter SET status = 0, updated_at = now() WHERE id = #{p0} AND status = 1]]></update>
+    <update id="revokePunishment_3"><![CDATA[UPDATE boss_user.u_user SET status = 0, ban_until = NULL, updated_at = now() WHERE id = #{p0} AND status = 1]]></update>
+    <update id="revokePunishment_4"><![CDATA[UPDATE boss_ops.sys_punishment SET status = 2, revoked_at = now(), reason = COALESCE(#{p0}, reason) WHERE id = #{p1}]]></update>
+    <select id="revokePunishment_5" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_punishment WHERE id = #{p0}]]></select>
+    <select id="createPunishment_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_punishment WHERE id = #{p0}]]></select>
+    <update id="createPunishment_2"><![CDATA[UPDATE boss_user.u_recruiter SET status = 1, updated_at = now() WHERE id = #{p0}]]></update>
+    <update id="createPunishment_3"><![CDATA[UPDATE boss_user.u_user SET status = 1, ban_until = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="createPunishment_4" resultType="java.lang.Long"><![CDATA[INSERT INTO boss_ops.sys_punishment (user_id, user_role, punish_type, reason, start_at, end_at, related_report_id, operator_id, status) VALUES (#{p0},#{p1},#{p2},#{p3},now(),#{p4},#{p5},#{p6},1) RETURNING id]]></select>
+    <select id="recruiterStatus_1" resultType="java.util.Map"><![CDATA[SELECT id, user_id, company_id, real_name, verify_status, status FROM boss_user.u_recruiter WHERE id = #{p0}]]></select>
+    <update id="recruiterStatus_2"><![CDATA[INSERT INTO boss_ops.sys_punishment (user_id, user_role, punish_type, reason, start_at, operator_id, status) VALUES (#{p0},2,4,#{p1},now(),#{p2},1)]]></update>
+    <update id="recruiterStatus_3"><![CDATA[UPDATE boss_user.u_recruiter SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="recruiterStatus_4" resultType="java.util.Map"><![CDATA[SELECT id, user_id, company_id FROM boss_user.u_recruiter WHERE id = #{p0}]]></select>
+    <select id="recruiterDetail_1" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_im.im_conversation WHERE recruiter_id = #{p0}]]></select>
+    <select id="recruiterDetail_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE recruiter_id = #{p0} AND deleted = 0 AND status = 2]]></select>
+    <select id="recruiterDetail_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE recruiter_id = #{p0} AND deleted = 0]]></select>
+    <select id="recruiterDetail_4" resultType="java.util.Map"><![CDATA[SELECT r.*, c.name AS company_name, c.verify_status AS company_verify_status, c.status AS company_status, u.nickname AS user_nickname, u.phone_cipher FROM boss_user.u_recruiter r LEFT JOIN boss_user.u_company c ON c.id = r.company_id LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE r.id = #{p0}]]></select>
+    <select id="seekerStatus_1" resultType="java.util.Map"><![CDATA[SELECT id, user_no, nickname, status, ban_until FROM boss_user.u_user WHERE id = #{p0}]]></select>
+    <update id="seekerStatus_2"><![CDATA[INSERT INTO boss_ops.sys_punishment (user_id, user_role, punish_type, reason, start_at, end_at, operator_id, status) VALUES (#{p0},1,4,#{p1},now(),#{p2},#{p3},1)]]></update>
+    <update id="seekerStatus_3"><![CDATA[UPDATE boss_user.u_user SET status = #{p0}, ban_until = #{p1}, updated_at = now() WHERE id = #{p2}]]></update>
+    <select id="seekerStatus_4" resultType="java.util.Map"><![CDATA[SELECT id, status FROM boss_user.u_user WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="seekerDetail_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_ops.sys_punishment WHERE user_id = #{p0} AND user_role = 1 ORDER BY id DESC LIMIT 20]]></select>
+    <select id="seekerDetail_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_punishment WHERE user_id = #{p0} AND user_role = 1]]></select>
+    <select id="seekerDetail_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_report WHERE reporter_id = #{p0} AND reporter_role = 1]]></select>
+    <select id="seekerDetail_4" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_im.im_conversation WHERE user_id = #{p0}]]></select>
+    <select id="seekerDetail_5" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_application.app_application WHERE user_id = #{p0}]]></select>
+    <select id="seekerDetail_6" resultType="java.util.Map"><![CDATA[SELECT id, title, completeness, is_open, top_until, refreshed_at, created_at, updated_at FROM boss_resume.resume WHERE user_id = #{p0} ORDER BY id DESC]]></select>
+    <select id="seekerDetail_7" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_user.u_user_profile WHERE user_id = #{p0}]]></select>
+    <select id="seekerDetail_8" resultType="java.util.Map"><![CDATA[SELECT id, user_no, phone_cipher, nickname, avatar, gender, real_name_status, status, ban_until, register_channel, last_login_at, last_active_at, created_at, updated_at FROM boss_user.u_user WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="seekers_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_user.u_user u LEFT JOIN boss_user.u_user_profile p ON p.user_id = u.id WHERE u.deleted = 0
+        <if test="keyword != null">AND (u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.user_no ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.phone_hash = #{keyword})</if>
+        <if test="status != null">AND u.status = #{status}</if>
+        <if test="realNameStatus != null">AND u.real_name_status = #{realNameStatus}</if>
+        <if test="cityCode != null">AND p.current_city_code = #{cityCode}</if>
+        <if test="startDate != null"><![CDATA[AND u.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND u.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="seekers_list" resultType="java.util.Map">
+        SELECT u.id, u.user_no, u.phone_cipher, u.nickname, u.avatar, u.gender, u.real_name_status, u.status, u.ban_until,
+               u.register_channel, u.last_login_at, u.last_active_at, u.created_at,
+               p.current_city_code, p.work_years_code, p.highest_degree_code, p.job_status
+        FROM boss_user.u_user u LEFT JOIN boss_user.u_user_profile p ON p.user_id = u.id WHERE u.deleted = 0
+        <if test="keyword != null">AND (u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.user_no ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.phone_hash = #{keyword})</if>
+        <if test="status != null">AND u.status = #{status}</if>
+        <if test="realNameStatus != null">AND u.real_name_status = #{realNameStatus}</if>
+        <if test="cityCode != null">AND p.current_city_code = #{cityCode}</if>
+        <if test="startDate != null"><![CDATA[AND u.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND u.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY u.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="exportSeekers_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_user.u_user u LEFT JOIN boss_user.u_user_profile p ON p.user_id = u.id WHERE u.deleted = 0
+        <if test="keyword != null">AND (u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.user_no ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.phone_hash = #{keyword})</if>
+        <if test="status != null">AND u.status = #{status}</if>
+        <if test="realNameStatus != null">AND u.real_name_status = #{realNameStatus}</if>
+        <if test="cityCode != null">AND p.current_city_code = #{cityCode}</if>
+        <if test="startDate != null"><![CDATA[AND u.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND u.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="exportSeekers_list" resultType="java.util.Map">
+        SELECT u.id, u.user_no, u.phone_cipher, u.nickname, u.gender, u.real_name_status, u.status,
+               u.register_channel, u.last_active_at, u.created_at, p.current_city_code
+        FROM boss_user.u_user u LEFT JOIN boss_user.u_user_profile p ON p.user_id = u.id WHERE u.deleted = 0
+        <if test="keyword != null">AND (u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.user_no ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.phone_hash = #{keyword})</if>
+        <if test="status != null">AND u.status = #{status}</if>
+        <if test="realNameStatus != null">AND u.real_name_status = #{realNameStatus}</if>
+        <if test="cityCode != null">AND p.current_city_code = #{cityCode}</if>
+        <if test="startDate != null"><![CDATA[AND u.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND u.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY u.id DESC LIMIT #{limit}
+    </select>
+    <select id="recruiters_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_user.u_recruiter r
+        LEFT JOIN boss_user.u_company c ON c.id = r.company_id
+        LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE 1=1
+        <if test="keyword != null">AND (r.real_name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="verifyStatus != null">AND r.verify_status = #{verifyStatus}</if>
+        <if test="status != null">AND r.status = #{status}</if>
+        <if test="companyId != null">AND r.company_id = #{companyId}</if>
+        <if test="startDate != null"><![CDATA[AND r.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND r.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="recruiters_list" resultType="java.util.Map">
+        SELECT r.id, r.user_id, r.company_id, r.real_name, r.position_title, r.work_email, r.verify_status, r.status, r.created_at,
+               c.name AS company_name, c.verify_status AS company_verify_status, u.nickname AS user_nickname, u.phone_cipher
+        FROM boss_user.u_recruiter r
+        LEFT JOIN boss_user.u_company c ON c.id = r.company_id
+        LEFT JOIN boss_user.u_user u ON u.id = r.user_id WHERE 1=1
+        <if test="keyword != null">AND (r.real_name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR u.nickname ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="verifyStatus != null">AND r.verify_status = #{verifyStatus}</if>
+        <if test="status != null">AND r.status = #{status}</if>
+        <if test="companyId != null">AND r.company_id = #{companyId}</if>
+        <if test="startDate != null"><![CDATA[AND r.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND r.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY r.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="punishments_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_punishment p WHERE 1=1
+        <if test="userId != null">AND p.user_id = #{userId}</if>
+        <if test="userRole != null">AND p.user_role = #{userRole}</if>
+        <if test="punishType != null">AND p.punish_type = #{punishType}</if>
+        <if test="status != null">AND p.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND p.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND p.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="punishments_list" resultType="java.util.Map">
+        SELECT p.* FROM boss_ops.sys_punishment p WHERE 1=1
+        <if test="userId != null">AND p.user_id = #{userId}</if>
+        <if test="userRole != null">AND p.user_role = #{userRole}</if>
+        <if test="punishType != null">AND p.punish_type = #{punishType}</if>
+        <if test="status != null">AND p.status = #{status}</if>
+        <if test="startDate != null"><![CDATA[AND p.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND p.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY p.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="feedback_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_ops.sys_feedback f WHERE 1=1
+        <if test="status != null">AND f.status = #{status}</if>
+        <if test="userRole != null">AND f.user_role = #{userRole}</if>
+        <if test="keyword != null">AND (f.content ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR f.contact ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND f.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND f.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="feedback_list" resultType="java.util.Map">
+        SELECT f.id, f.user_id, f.user_role, f.content, f.images, f.contact, f.status, f.reply, f.replied_by, f.replied_at, f.created_at
+        FROM boss_ops.sys_feedback f WHERE 1=1
+        <if test="status != null">AND f.status = #{status}</if>
+        <if test="userRole != null">AND f.user_role = #{userRole}</if>
+        <if test="keyword != null">AND (f.content ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR f.contact ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND f.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND f.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY f.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

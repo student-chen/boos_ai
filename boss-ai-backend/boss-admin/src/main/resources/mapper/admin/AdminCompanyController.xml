@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin.company">
+    <select id="single_1" resultType="java.util.Map"><![CDATA[SELECT id, name, verify_status, status, updated_at FROM boss_user.u_company WHERE id = #{p0}]]></select>
+    <update id="forceOfflineJobs_1"><![CDATA[INSERT INTO boss_job.job_audit_log (job_id, action, operator_type, operator_id, remark, snapshot) VALUES (#{p0},#{p1},#{p2},#{p3},#{p4},#{p5}::jsonb)]]></update>
+    <update id="forceOfflineJobs_2"><![CDATA[UPDATE boss_job.job SET status = 4, audit_remark = #{p0}, updated_at = now() WHERE id = #{p1} AND status IN (1,2)]]></update>
+    <select id="forceOfflineJobs_3" resultType="java.util.Map"><![CDATA[SELECT id, title FROM boss_job.job WHERE company_id = #{p0} AND deleted = 0 AND status IN (1,2)]]></select>
+    <select id="forceOfflineCompanyJobs_1" resultType="java.util.Map"><![CDATA[SELECT id, name FROM boss_user.u_company WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="companyVerify_1" resultType="java.util.Map"><![CDATA[SELECT id, name, verify_status, verify_remark, verified_at, status FROM boss_user.u_company WHERE id = #{p0}]]></select>
+    <update id="companyVerify_2"><![CDATA[UPDATE boss_user.u_recruiter SET verify_status = #{p0}, updated_at = now() WHERE company_id = #{p1}]]></update>
+    <update id="companyVerify_3"><![CDATA[UPDATE boss_user.u_company SET verify_status = #{p0}, verify_remark = #{p1}, verified_at = CASE WHEN #{p2} = 2 THEN COALESCE(verified_at, now()) ELSE NULL END, updated_at = now() WHERE id = #{p3}]]></update>
+    <select id="companyVerify_4" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_user.u_company WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="companyStatus_1" resultType="java.util.Map"><![CDATA[SELECT user_id FROM boss_user.u_company_member WHERE company_id = #{p0}]]></select>
+    <update id="companyStatus_2"><![CDATA[UPDATE boss_user.u_company SET status = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <select id="companyStatus_3" resultType="java.util.Map"><![CDATA[SELECT id, name FROM boss_user.u_company WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="companyDetail_1" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_ops.sys_report WHERE target_type = 2 AND target_id = #{p0}]]></select>
+    <select id="companyDetail_2" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE company_id = #{p0} AND deleted = 0 AND status = 2]]></select>
+    <select id="companyDetail_3" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE company_id = #{p0} AND deleted = 0]]></select>
+    <select id="companyDetail_4" resultType="java.util.Map"><![CDATA[SELECT id, job_no, title, status, salary_min, salary_max, city_code, view_count, apply_count, created_at, online_at FROM boss_job.job WHERE company_id = #{p0} AND deleted = 0 ORDER BY id DESC LIMIT 20]]></select>
+    <select id="companyDetail_5" resultType="java.util.Map"><![CDATA[SELECT id, submit_by, status, remark, reviewer_id, created_at, reviewed_at FROM boss_user.u_company_audit WHERE company_id = #{p0} ORDER BY id DESC LIMIT 20]]></select>
+    <select id="companyDetail_6" resultType="java.util.Map"><![CDATA[SELECT m.id, m.user_id, m.member_role, m.status, m.joined_at, u.nickname, u.phone_cipher, r.real_name, r.position_title FROM boss_user.u_company_member m LEFT JOIN boss_user.u_user u ON u.id = m.user_id LEFT JOIN boss_user.u_recruiter r ON r.user_id = m.user_id AND r.company_id = m.company_id WHERE m.company_id = #{p0}]]></select>
+    <select id="companyDetail_7" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_user.u_company WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="notify_1" resultType="java.lang.Long"><![CDATA[SELECT user_id FROM boss_user.u_recruiter WHERE company_id = #{p0} ORDER BY id LIMIT 1]]></select>
+    <select id="requirePendingAudit_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_user.u_company_audit WHERE id = #{p0}]]></select>
+    <select id="rejectAudit_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_user.u_company_audit WHERE id = #{p0}]]></select>
+    <select id="rejectAudit_2" resultType="java.util.Map"><![CDATA[SELECT id, name, created_by FROM boss_user.u_company WHERE id = #{p0}]]></select>
+    <update id="rejectAudit_3"><![CDATA[UPDATE boss_user.u_company SET verify_status = 3, verify_remark = #{p0}, updated_at = now() WHERE id = #{p1}]]></update>
+    <update id="rejectAudit_4"><![CDATA[UPDATE boss_user.u_company_audit SET status = 3, reviewer_id = #{p0}, remark = #{p1}, reviewed_at = now() WHERE id = #{p2} AND status = 1]]></update>
+    <select id="rejectAudit_5" resultType="java.util.Map"><![CDATA[SELECT company_id FROM boss_user.u_company_audit WHERE id = #{p0}]]></select>
+    <select id="approveAudit_1" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_user.u_company_audit WHERE id = #{p0}]]></select>
+    <select id="approveAudit_2" resultType="java.util.Map"><![CDATA[SELECT id, name, created_by FROM boss_user.u_company WHERE id = #{p0}]]></select>
+    <update id="approveAudit_3"><![CDATA[UPDATE boss_user.u_recruiter SET verify_status = 1, updated_at = now() WHERE company_id = #{p0}]]></update>
+    <update id="approveAudit_4"><![CDATA[UPDATE boss_user.u_company SET verify_status = 2, verify_remark = #{p0}, verified_at = now(), updated_at = now() WHERE id = #{p1}]]></update>
+    <update id="approveAudit_5"><![CDATA[UPDATE boss_user.u_company_audit SET status = 2, reviewer_id = #{p0}, remark = #{p1}, reviewed_at = now() WHERE id = #{p2} AND status = 1]]></update>
+    <select id="auditDetail_1" resultType="java.lang.Long"><![CDATA[SELECT COUNT(*) FROM boss_job.job WHERE company_id = #{p0} AND deleted = 0]]></select>
+    <select id="auditDetail_2" resultType="java.util.Map"><![CDATA[SELECT m.id, m.user_id, m.member_role, m.status, m.joined_at, u.nickname, u.phone_cipher FROM boss_user.u_company_member m LEFT JOIN boss_user.u_user u ON u.id = m.user_id WHERE m.company_id = #{p0}]]></select>
+    <select id="auditDetail_3" resultType="java.util.Map"><![CDATA[SELECT id, company_id, submit_by, status, remark, reviewer_id, created_at, reviewed_at FROM boss_user.u_company_audit WHERE company_id = #{p0} ORDER BY id DESC LIMIT 20]]></select>
+    <select id="auditDetail_4" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_user.u_company WHERE id = #{p0} AND deleted = 0]]></select>
+    <select id="auditDetail_5" resultType="java.util.Map"><![CDATA[SELECT * FROM boss_user.u_company_audit WHERE id = #{p0}]]></select>
+    <select id="audits_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_user.u_company_audit a LEFT JOIN boss_user.u_company c ON c.id = a.company_id WHERE 1=1
+        <if test="status != null">AND a.status = #{status}</if>
+        <if test="companyId != null">AND a.company_id = #{companyId}</if>
+        <if test="keyword != null">AND (c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.short_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND a.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND a.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="audits_list" resultType="java.util.Map">
+        SELECT a.id, a.company_id, a.submit_by, a.status, a.reviewer_id, a.remark, a.created_at, a.reviewed_at,
+               c.name AS company_name, c.short_name, c.industry_code, c.scale_code, c.city_code,
+               c.verify_status AS company_verify_status, c.status AS company_status, c.logo
+        FROM boss_user.u_company_audit a LEFT JOIN boss_user.u_company c ON c.id = a.company_id WHERE 1=1
+        <if test="status != null">AND a.status = #{status}</if>
+        <if test="companyId != null">AND a.company_id = #{companyId}</if>
+        <if test="keyword != null">AND (c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.short_name ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="startDate != null"><![CDATA[AND a.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND a.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY a.status, a.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="companies_count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM boss_user.u_company c WHERE c.deleted = 0
+        <if test="keyword != null">AND (c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.short_name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.business_license_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="verifyStatus != null">AND c.verify_status = #{verifyStatus}</if>
+        <if test="status != null">AND c.status = #{status}</if>
+        <if test="industryCode != null">AND c.industry_code = #{industryCode}</if>
+        <if test="cityCode != null">AND c.city_code = #{cityCode}</if>
+        <if test="startDate != null"><![CDATA[AND c.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND c.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+    </select>
+    <select id="companies_list" resultType="java.util.Map">
+        SELECT c.id, c.name, c.short_name, c.logo, c.industry_code, c.scale_code, c.stage_code, c.city_code, c.address,
+               c.verify_status, c.verify_remark, c.verified_at, c.status, c.created_at, c.updated_at,
+               (SELECT count(*) FROM boss_job.job j WHERE j.company_id = c.id AND j.deleted = 0) AS job_count,
+               (SELECT count(*) FROM boss_job.job j WHERE j.company_id = c.id AND j.deleted = 0 AND j.status = 2) AS online_job_count
+        FROM boss_user.u_company c WHERE c.deleted = 0
+        <if test="keyword != null">AND (c.name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.short_name ILIKE ('%' || CAST(#{keyword} AS text) || '%') OR c.business_license_no ILIKE ('%' || CAST(#{keyword} AS text) || '%'))</if>
+        <if test="verifyStatus != null">AND c.verify_status = #{verifyStatus}</if>
+        <if test="status != null">AND c.status = #{status}</if>
+        <if test="industryCode != null">AND c.industry_code = #{industryCode}</if>
+        <if test="cityCode != null">AND c.city_code = #{cityCode}</if>
+        <if test="startDate != null"><![CDATA[AND c.created_at >= CAST(#{startDate} AS date)]]></if>
+        <if test="endDate != null"><![CDATA[AND c.created_at < CAST(#{endDate} AS date) + INTERVAL '1 day']]></if>
+        ORDER BY c.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>
